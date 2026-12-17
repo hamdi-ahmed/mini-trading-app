@@ -1,20 +1,22 @@
-# Mini Trading App
+# Afaq Markets
 
 A React and TypeScript market dashboard being built in small, reviewable steps.
-The current foundation includes navigation and an Ejada-inspired responsive shell;
+The current foundation includes navigation, English and Arabic with RTL, and an
+Ejada-inspired responsive shell;
 market data and backend integration are not connected yet.
 
 ## Run locally
 
-Requirements: Node.js 22.22+ and npm.
+Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Run `npm run lint` to check the code and
-`npm run build` to type-check and create a production build.
+Open the local URL printed by Vite. Run `npm test` for focused tests,
+`npm run lint` to check the code and `npm run build` to type-check and create a
+production build.
 
 ## Planned scope
 
@@ -39,7 +41,12 @@ Backend run instructions will be added with the integration.
 - `src/app`: application routes.
 - `src/components`: reusable layout and UI.
 - `src/features`: market and watchlist feature code.
+- `src/locales`: typed translations and language state.
 - `src/index.css`: shared theme tokens and styles.
+
+Feature-specific types, constants, utilities and components belong next to their
+owning feature; promote them to shared code when multiple features need them.
+Unavailable navigation actions are disabled until their features are in scope.
 
 ## AI workflow
 
@@ -48,6 +55,7 @@ The repository includes project-specific Copilot configuration:
 - `.github/copilot-instructions.md`: shared development rules.
 - `.github/instructions/frontend.instructions.md`: frontend-specific conventions.
 - `.github/skills/market-data/SKILL.md`: live-data and watchlist integration guidance.
+- `.github/skills/code-review/SKILL.md`: a repeatable, evidence-led review checklist.
 - `.github/prompts/implement-feature.prompt.md`: a repeatable feature workflow.
 - `.github/agents/feature-review.agent.md`: a focused review agent.
 

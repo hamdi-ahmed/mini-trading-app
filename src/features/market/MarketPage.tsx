@@ -1,28 +1,30 @@
 import { ArrowUpRight, Bot, Globe2, Landmark, Wallet } from 'lucide-react'
-
-const sections = [
-  { title: 'Saudi market', description: 'Explore Saudi stocks and market activity.', icon: Landmark },
-  { title: 'International market', description: 'Follow US stocks and live price updates.', icon: Globe2 },
-  { title: 'Mutual funds', description: 'Browse funds and their historical performance.', icon: Wallet },
-  { title: 'Trading bots', description: 'Explore available trading bot information.', icon: Bot },
-]
+import { useLanguage } from '../../locales/LanguageContext'
 
 export function MarketPage() {
+  const { t } = useLanguage()
+  const sections = [
+    { title: t('saudiMarket'), description: t('saudiDescription'), icon: Landmark },
+    { title: t('internationalMarket'), description: t('internationalDescription'), icon: Globe2 },
+    { title: t('mutualFunds'), description: t('fundsDescription'), icon: Wallet },
+    { title: t('tradingBots'), description: t('botsDescription'), icon: Bot },
+  ]
+
   return (
     <div className="page-content">
       <header>
-        <p className="eyebrow">Market overview</p>
-        <h1 className="page-title">Explore the markets</h1>
-        <p className="page-description">Your starting point for stocks, funds and market insights.</p>
+        <p className="eyebrow">{t('marketOverview')}</p>
+        <h1 className="page-title">{t('exploreMarkets')}</h1>
+        <p className="page-description">{t('marketDescription')}</p>
       </header>
 
       <section aria-labelledby="market-sections-title" className="mt-8">
         <div className="section-heading">
           <div>
-            <h2 id="market-sections-title">Market sections</h2>
-            <p>These sections will be connected in upcoming steps.</p>
+            <h2 id="market-sections-title">{t('marketSections')}</h2>
+            <p>{t('sectionsComingSoon')}</p>
           </div>
-          <span className="preview-badge">Coming soon</span>
+          <span className="preview-badge">{t('comingSoon')}</span>
         </div>
         <div className="market-grid">
           {sections.map(({ title, description, icon: Icon }) => (
@@ -41,8 +43,8 @@ export function MarketPage() {
       <section aria-labelledby="market-data-title" className="notice-card">
         <div className="notice-icon"><Globe2 aria-hidden="true" size={20} /></div>
         <div>
-          <h2 id="market-data-title">Market data is not connected yet</h2>
-          <p>Stock prices, charts and the heatmap will be added in later steps.</p>
+          <h2 id="market-data-title">{t('dataNotConnected')}</h2>
+          <p>{t('dataComingSoon')}</p>
         </div>
       </section>
     </div>

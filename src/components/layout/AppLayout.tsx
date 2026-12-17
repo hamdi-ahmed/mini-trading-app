@@ -1,42 +1,67 @@
-import { ChartNoAxesCombined, Globe2, Star } from 'lucide-react'
+import { Bell, Menu, Search, UserRound, X } from 'lucide-react'
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
-
-const navigation = [
-  { to: '/', label: 'Market', icon: Globe2, end: true },
-  { to: '/watchlist', label: 'Watchlist', icon: Star, end: false },
-]
+import { useLanguage } from '../../locales/LanguageContext'
+import { Brand } from '../shared/Brand'
+import { navigationItems, quickActions } from './navigation.constants'
 
 export function AppLayout() {
+  const { t, toggleLanguage } = useLanguage()
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <aside className="app-sidebar">
-        <div className="brand">
-          <span className="brand-icon"><ChartNoAxesCombined aria-hidden="true" size={20} /></span>
-          <span><strong>Mini Trading</strong><small>Market dashboard</small></span>
+      <a className="skip-link" href="#main-content">{t('skipToContent')}</a>
+      <header className="app-header">
+        <div className="header-start">
+          <Brand />
+          <button
+            aria-controls="mobile-navigation"
+            aria-expanded={menuOpen}
+            aria-label={t('navigationMenu')}
+            className="icon-button mobile-menu-toggle"
+            onClick={() => setMenuOpen((open) => !open)}
+            type="button"
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+          <nav aria-label={t('mainNavigation')} className="desktop-navigation">
+            {navigationItems.map(({ label, to }) => to ? (
+              <NavLink className="top-link" end key={label} to={to}>{t(label)}</NavLink>
+            ) : (
+              <button className="top-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</button>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Main navigation" className="navigation">
-          {navigation.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              className={({ isActive }) => `navigation-link${isActive ? ' navigation-link-active' : ''}`}
-              end={end}
-              key={to}
-              to={to}
-            >
-              <Icon aria-hidden="true" size={19} />
-              <span>{label}</span>
-            </NavLink>
+        <div className="header-actions">
+          <button aria-label={`${t('search')}: ${t('unavailable')}`} className="search-placeholder" disabled title={t('unavailable')} type="button">
+            <Search size={17} aria-hidden="true" /><span>{t('search')}</span>
+          </button>
+          <button aria-label={t('switchLanguage')} className="language-button" onClick={toggleLanguage} type="button">{t('languageLabel')}</button>
+          <button aria-label={`${t('notifications')}: ${t('unavailable')}`} className="icon-button" disabled title={t('unavailable')} type="button"><Bell size={19} aria-hidden="true" /></button>
+          <button aria-label={`${t('profile')}: ${t('unavailable')}`} className="icon-button profile-button" disabled title={t('unavailable')} type="button"><UserRound size={19} aria-hidden="true" /></button>
+        </div>
+        <nav aria-label={t('mainNavigation')} className="mobile-navigation" hidden={!menuOpen} id="mobile-navigation">
+          {navigationItems.map(({ label, to }) => to ? (
+            <NavLink className="mobile-link" end key={label} onClick={() => setMenuOpen(false)} to={to}>{t(label)}</NavLink>
+          ) : (
+            <button className="mobile-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</button>
           ))}
         </nav>
-      </aside>
+      </header>
       <div className="app-body">
-        <header className="app-header">
-          <span className="header-label">Mini Trading App</span>
-          <span className="header-status">Foundation preview</span>
-        </header>
-        <main id="main-content" tabIndex={-1}>
-          <Outlet />
-        </main>
+        <main id="main-content" tabIndex={-1}><Outlet /></main>
+        <aside aria-label={t('quickActions')} className="quick-actions">
+          {quickActions.map(({ label, icon: Icon, to }) => to ? (
+            <NavLink aria-label={t(label)} className="quick-action" key={label} onClick={() => setMenuOpen(false)} title={t(label)} to={to}>
+              <Icon size={20} aria-hidden="true" /><span>{t(label)}</span>
+            </NavLink>
+          ) : (
+            <button aria-label={`${t(label)}: ${t('unavailable')}`} className="quick-action" disabled key={label} title={t('unavailable')} type="button">
+              <Icon size={20} aria-hidden="true" /><span>{t(label)}</span>
+            </button>
+          ))}
+        </aside>
       </div>
     </div>
   )
