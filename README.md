@@ -74,6 +74,9 @@ endpoints do not enforce real MFA; this app does not present them as security fe
 - `src/locales`: typed translations and language state.
 - `src/index.css`: shared theme tokens and styles.
 
+Shared `AppButton`, `AppTable` and `EmptyState` components provide consistent
+application UI. The button and table use locally generated shadcn/ui primitives;
+`components.json` configures the shadcn CLI for adding further primitives.
 Feature-specific types, constants, utilities and components belong next to their
 owning feature; promote them to shared code when multiple features need them.
 Unavailable navigation actions are disabled until their features are in scope.
