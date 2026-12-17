@@ -21,7 +21,7 @@ export function StockAvatar({
 }: {
   symbol: string
   name: string
-  market: 'SA' | 'US'
+  market?: 'SA' | 'US'
 }) {
   const ticker = market === 'SA' ? `${symbol}.SR` : symbol
   const logo = LOGOKIT_API_KEY
@@ -30,7 +30,7 @@ export function StockAvatar({
   return (
     <span aria-hidden="true" className="stock-avatar" title={name}>
       {name.trim().slice(0, 1).toUpperCase()}
-      <StockLogo key={logo} src={logo} />
+      {market && <StockLogo key={logo} src={logo} />}
     </span>
   )
 }

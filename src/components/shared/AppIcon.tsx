@@ -27,6 +27,18 @@ import {
   TrendingUpDown,
   UserRound,
   X,
+  Bookmark,
+  BookmarkCheck,
+  GripVertical,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  CircleCheck,
+  CircleAlert,
 } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 
@@ -59,6 +71,18 @@ const icons = {
   trend: TrendingUp,
   user: UserRound,
   close: X,
+  bookmark: Bookmark,
+  bookmarkCheck: BookmarkCheck,
+  grip: GripVertical,
+  more: MoreHorizontal,
+  plus: Plus,
+  trash: Trash2,
+  up: ChevronUp,
+  down: ChevronDown,
+  eye: Eye,
+  eyeOff: EyeOff,
+  check: CircleCheck,
+  alert: CircleAlert,
 } as const
 
 export type AppIconName = keyof typeof icons

@@ -22,8 +22,7 @@ export function StockDiscovery({ market, rows }: { market: Market; rows: MarketL
   const histories = useQueries({
     queries: displayed.map(({ symbol }) => ({
       queryKey: marketQueryKeys.history(market, symbol, ChartPeriod.Month),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        loadStockHistory(authorizedRequest, market, symbol, ChartPeriod.Month, signal),
+      queryFn: () => loadStockHistory(authorizedRequest, market, symbol, ChartPeriod.Month),
       staleTime: MARKET_QUERY_STALE_MS.history,
     })),
   })

@@ -7,6 +7,8 @@ const auth = {
   signInDescription: 'سجل الدخول لمتابعة الأسواق وإدارة قائمة المتابعة.',
   email: 'البريد الإلكتروني',
   password: 'كلمة المرور',
+  showPassword: 'إظهار كلمة المرور',
+  hidePassword: 'إخفاء كلمة المرور',
   loginHero: 'أسواقك، بوضوح.',
   loginHeroDescription: 'استكشف رؤى السوق وتابع الأسهم التي تهمك في مكان واحد.',
   invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',

@@ -18,11 +18,12 @@ Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
    login: email:john.doe@example.com password: Password123!
 
 2. Open the URL printed by Vite and sign in with an account on the deployed
-   [demo backend](https://capital-market-be.fly.dev). The proxy targets that backend
-   by default. Browser requests still show a local `/api` URL because Vite forwards
-   them; they are not served by a local backend.
+   [demo backend](https://capital-market-be.fly.dev). Requests connect directly to
+   that HTTPS server, and live feeds connect to its WSS endpoint. DevTools shows
+   the deployed backend hostname rather than localhost.
 
-For backend development, set `VITE_API_PROXY_TARGET=http://127.0.0.1:8080` in
+For optional proxy-based development, set `VITE_BASE_URL=/api` and
+`VITE_API_PROXY_TARGET=http://127.0.0.1:8080` in
 `.env.local`, start the backend using its README, and restart Vite.
 
 Run `npm test` for focused tests,
@@ -103,6 +104,29 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   pointer, touch and keyboard price/time inspection. English digits are retained
   in Arabic; dates use the Gregorian calendar.
 
+## Watchlist
+
+- The Ejada-style side rail opens a docked watchlist on desktop and a bottom sheet
+  on mobile/tablet. It supports Arabic/RTL, keyboard access, Escape dismissal and
+  focus restoration. Other rail actions remain unavailable.
+- Add stocks through the searchable Saudi/international catalogs or the bookmark
+  on stock details. Opening a saved stock shows its existing entry rather than
+  adding a duplicate. The watchlist also has a full-page route.
+- Add, remove and reorder use the authenticated remote `/v1/watchlists` API.
+  Changes update the session-scoped React Query cache and revalidate server data.
+  Successful additions/removals show dismissible, automatically expiring toasts.
+- Reorder by dragging, keyboard arrows on a handle, or the touch-friendly move
+  buttons; Done persists the order and Cancel discards the draft. The UI limits
+  the list to 30 stocks and preserves entries when a request fails.
+- Saudi watchlist quotes retain their actual source label (the demo backend
+  currently returns illustrative quotes). US quotes require saved instrument
+  identity and use the existing Alpaca IEX integration, never demo US prices.
+  The deployed gateway currently reports `savedItemIdentity: false`; like Ejada,
+  the app explains why US additions are blocked until the backend supports them.
+- Password fields have accessible show/hide controls with English/Arabic labels.
+  Stock-details trades use their natural height; news appears below in a full-width,
+  responsive horizontal grid rather than a tall side column.
+
 ## Server-state caching
 
 React Query caches REST responses by market, instrument, period and language as
@@ -114,6 +138,18 @@ information and Saudi quote/profile details for 5 minutes. US snapshots also ref
 observed. Stale data is revalidated on relevant events such as navigation,
 reconnection or an explicit retry; window focus does not trigger a refresh.
 Stale times are not automatic polling intervals.
+
+Cacheable REST reads finish into the current session's cache when a page unmounts,
+so React StrictMode startup does not cancel and restart the same read. StrictMode
+remains enabled. Sign-out, terminal authentication expiry and a new sign-in abort
+the old session's authenticated requests; explicit stream cancellations still work.
+
+FMP HTTP 429 responses are shown as provider rate-limit errors, not empty company
+data. Fundamentals requests share a cooldown across US symbols, respecting
+`Retry-After` seconds or HTTP dates. When the deployed server does not expose that
+header through CORS, the client uses 60 seconds. Retry is disabled until the
+deadline and never runs automatically. Persistent quota exhaustion requires the
+backend's FMP account/key/plan to be addressed; client caching cannot restore it.
 
 Streaming is separate from cached snapshots. Previously loaded data may remain
 visible when a refresh fails, accompanied by an error and retry action; cached
@@ -131,11 +167,13 @@ real backend operations, not simulated client-only actions.
 
 ## Configuration
 
-The Vite development server proxies `/api` requests and WebSocket upgrades to the
-backend configured by `VITE_API_PROXY_TARGET`. `VITE_BASE_URL` must be a same-origin
-path. Set `VITE_MARKET_DATA_GATEWAY_PATH` if the backend gateway is mounted somewhere
-other than `/v1/market-data`. For a production deployment, configure a same-origin `/api` reverse proxy
-with WebSocket upgrade support and TLS. Do not commit `.env.local` or provider
+`VITE_BASE_URL` defaults to `https://capital-market-be.fly.dev/api` for direct HTTPS
+requests and WSS streams. It may also be a same-origin path such as `/api`, with
+the Vite development proxy forwarding REST and WebSocket requests to
+`VITE_API_PROXY_TARGET`. Set `VITE_MARKET_DATA_GATEWAY_PATH` if the backend gateway
+is mounted somewhere other than `/v1/market-data`. For a production deployment using
+a same-origin path, configure a reverse proxy with WebSocket upgrades and TLS.
+Direct cross-origin deployments require backend CORS support. Do not commit `.env.local` or provider
 credentials. Provider credentials belong on the backend, not in browser code.
 Public environment access is centralized in `src/constants/AppEnvironments.ts`.
 The optional LogoKit token is intended for public browser image requests. Do not

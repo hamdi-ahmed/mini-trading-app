@@ -7,7 +7,7 @@ import { optionalNumber, optionalText } from '../utils/stockDetails.validation'
 export async function loadSaudiCompany(
   request: AuthenticatedRequest,
   symbol: string,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<CompanyDetails> {
   const [quote, company] = await Promise.all([
     request(ENDPOINTS.sahmk.quote(symbol), { signal }),

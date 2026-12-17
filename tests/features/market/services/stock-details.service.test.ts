@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api'
 import {
   loadCompanyDetails,
@@ -8,7 +8,32 @@ import {
 
 const signal = new AbortController().signal
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('stock details services', () => {
+  it('shares an FMP cooldown across symbols without hiding the failure and permits later retries', async () => {
+    let now = Date.now()
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
+    const limited = new ApiError('Provider rate limit reached', 429)
+    const request = vi.fn().mockRejectedValue(limited)
+
+    await expect(loadCompanyDetails(request, 'US', 'AAPL')).rejects.toBe(limited)
+    await expect(loadCompanyDetails(request, 'US', 'MSFT')).rejects.toBe(limited)
+    expect(request).toHaveBeenCalledTimes(1)
+
+    now += 60_001
+    await expect(loadCompanyDetails(request, 'US', 'MSFT')).rejects.toBe(limited)
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not apply the provider cooldown to unrelated errors', async () => {
+    const unavailable = new ApiError('Unavailable', 503)
+    const request = vi.fn().mockRejectedValue(unavailable)
+    await expect(loadCompanyDetails(request, 'US', 'AAPL')).rejects.toBe(unavailable)
+    await expect(loadCompanyDetails(request, 'US', 'AAPL')).rejects.toBe(unavailable)
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
   it('loads Saudi quote and profile through the authenticated proxy without private browser headers', async () => {
     const request = vi.fn((path: string) =>
       Promise.resolve(

@@ -9,7 +9,7 @@ export async function loadMarketChart(
   request: AuthenticatedRequest,
   market: Market,
   period: ChartPeriod,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ) {
   const interval = CHART_INTERVALS[period]
   const params =

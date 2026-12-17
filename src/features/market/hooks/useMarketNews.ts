@@ -10,7 +10,7 @@ export function useMarketNews(market: NewsMarket) {
   const { language } = useLanguage()
   return useQuery({
     queryKey: marketQueryKeys.news(market, language),
-    queryFn: ({ signal }) => loadMarketNews(authorizedRequest, market, language, signal),
+    queryFn: () => loadMarketNews(authorizedRequest, market, language),
     staleTime: MARKET_QUERY_STALE_MS.news,
   })
 }

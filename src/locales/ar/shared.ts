@@ -2,6 +2,8 @@ import type english from '../en/shared'
 import type { TranslationShape } from '../types'
 
 const shared = {
+  close: 'إغلاق',
+  noData: 'لا توجد بيانات',
   brand: 'آفاق الأسواق',
   skipToContent: 'انتقل إلى المحتوى',
   mainNavigation: 'التنقل الرئيسي',

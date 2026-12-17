@@ -6,6 +6,8 @@ const auth = {
   signInDescription: 'Sign in to follow the markets and manage your watchlist.',
   email: 'Email address',
   password: 'Password',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
   loginHero: 'Your markets, in focus.',
   loginHeroDescription: 'Explore market insights and keep the stocks you follow close at hand.',
   invalidCredentials: 'Email or password is incorrect.',

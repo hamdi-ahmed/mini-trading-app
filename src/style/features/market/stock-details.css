@@ -109,6 +109,7 @@
 
 .stock-details-trades {
   grid-area: trades;
+  align-self: start;
 }
 
 .stock-details-news {
@@ -268,14 +269,6 @@
   padding: 0;
 }
 
-.stock-details-news .market-news {
-  height: 100%;
-}
-
-.stock-details-news .market-news__grid {
-  grid-template-columns: 1fr;
-}
-
 @media (min-width: 700px) {
   .stock-details-hero__quote {
     grid-template-columns: minmax(180px, 1.25fr) minmax(0, 4fr);
@@ -293,6 +286,7 @@
       'hero hero'
       'chart snapshot'
       'company fundamentals'
-      'trades news';
+      'trades trades'
+      'news news';
   }
 }
