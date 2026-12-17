@@ -26,6 +26,12 @@ export interface LiveQuote {
   price?: Observation
   priceSource: 'snapshot' | 'stream'
   previousClose?: Observation
+  bid?: Observation
+  ask?: Observation
+  dayOpen?: Observation
+  dayHigh?: Observation
+  dayLow?: Observation
+  volume?: Observation
 }
 
 export interface SaudiStock {

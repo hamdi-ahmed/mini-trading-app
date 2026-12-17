@@ -1,9 +1,9 @@
-import { useId } from 'react'
 import { AppButton } from '../../../components/shared/AppButton'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { useLanguage } from '../../../locales/LanguageContext'
 import type { ChartPeriod, ChartPoint } from '../services/overview.service'
 import type { Market } from '../types/market.types'
+import { PriceChart } from './PriceChart'
 
 const periods: ChartPeriod[] = ['1D', '1W', '1M', '3M', '1Y']
 
@@ -18,18 +18,8 @@ interface MarketChartProps {
 
 export function MarketChart({ market, status, points, period, onPeriodChange, onRetry }: MarketChartProps) {
   const { t, language } = useLanguage()
-  const gradientId = useId()
   const first = points[0]
   const last = points.at(-1)
-  const values = points.map((point) => point.close)
-  const min = Math.min(...values)
-  const max = Math.max(...values)
-  const span = max - min || 1
-  const positions = points.map((point, index) => {
-    const x = points.length === 1 ? 300 : index * 600 / (points.length - 1)
-    const y = 172 - (point.close - min) / span * 148
-    return `${x},${y}`
-  }).join(' ')
   const number = new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 })
   const date = new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   const title = market === 'SA' ? t('saudiIndex') : t('usIndex')
@@ -51,17 +41,7 @@ export function MarketChart({ market, status, points, period, onPeriodChange, on
       {status === 'ready' && first && last && (
         <>
           <div className="chart-latest"><span>{t('indexLatest')}</span><strong><bdi>{number.format(last.close)}</bdi></strong></div>
-          <svg aria-label={`${title}: ${t('chartFirst')} ${number.format(first.close)}, ${t('chartLast')} ${number.format(last.close)}`}
-            className="market-chart-svg" preserveAspectRatio="none" role="img" viewBox="0 0 600 200">
-            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity=".22" /><stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-            </linearGradient></defs>
-            <path d="M0 50H600 M0 110H600 M0 170H600" className="chart-grid" />
-            {points.length > 1 ? <>
-              <polygon points={`0,200 ${positions} 600,200`} fill={`url(#${gradientId})`} />
-              <polyline fill="none" points={positions} stroke="var(--primary)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-            </> : <circle cx="300" cy="172" r="4" fill="var(--primary)" />}
-          </svg>
+          <PriceChart label={`${title}: ${t('chartFirst')} ${number.format(first.close)}, ${t('chartLast')} ${number.format(last.close)}`} points={points} />
           <div className="chart-dates"><time dateTime={first.timestamp}>{date.format(new Date(first.timestamp))}</time>
             <time dateTime={last.timestamp}>{date.format(new Date(last.timestamp))}</time></div>
         </>

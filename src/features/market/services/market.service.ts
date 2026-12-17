@@ -13,14 +13,14 @@ export async function loadSaudiStocks(request: AuthenticatedRequest, signal: Abo
   return parseSaudiStocks(await request(`/v1/market/quotes/batch?${params}`, { signal }))
 }
 
-export async function loadInstruments(request: AuthenticatedRequest, signal: AbortSignal) {
+export async function loadInstruments(request: AuthenticatedRequest, signal: AbortSignal, symbols: readonly string[] = US_SYMBOLS) {
   const instruments = parseInstruments(await request(`${gatewayPath()}/instruments/resolve`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ market: 'US', symbols: US_SYMBOLS }), signal,
+    body: JSON.stringify({ market: 'US', symbols }), signal,
   }))
-  if (instruments.length !== US_SYMBOLS.length || new Set(instruments.map((item) => item.symbol)).size !== US_SYMBOLS.length ||
-    new Set(instruments.map((item) => item.id)).size !== US_SYMBOLS.length ||
-    instruments.some((item) => !US_SYMBOLS.includes(item.symbol))) throw new Error('Unable to resolve US instruments')
+  if (instruments.length !== symbols.length || new Set(instruments.map((item) => item.symbol)).size !== symbols.length ||
+    new Set(instruments.map((item) => item.id)).size !== symbols.length ||
+    instruments.some((item) => !symbols.includes(item.symbol))) throw new Error('Unable to resolve US instruments')
   return instruments
 }
 
