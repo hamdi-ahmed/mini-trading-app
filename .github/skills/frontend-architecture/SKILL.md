@@ -27,7 +27,8 @@ description: Build or refactor React features with reusable typed code, localiza
 10. Keep route patterns/builders separate from nested route registration. Group market
     presentation by layout, source, funds, bots, news and shared UI; keep route entries
     in pages and domain logic in root-level hooks/services/types/constants/utils.
-    Keep scoped styles with the owning presentation instead of duplicating global rules.
+    Keep scoped styles in the matching feature folder under `src/style`, not next
+    to components. Use the single style entry point and avoid duplicating global rules.
 11. Match Ejada's locale organization: `src/locales/{en,ar}/<domain>.ts`, language
     indexes, shared types and a centralized translation utility. Keep Arabic shape
     parity, typed nested keys and English digits; do not add feature-local dictionaries.

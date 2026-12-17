@@ -4,7 +4,6 @@ import { ResourceState } from '../../../components/shared/ResourceState'
 import { routePaths } from '../../../constants/routes'
 import { useLanguage } from '../../../locales/LanguageContext'
 import { NewsArticle } from '../components/news/NewsArticle'
-import '../components/news/news.css'
 import { useNewsDetails } from '../hooks/useNewsDetails'
 import { NEWS_MARKET_SECTIONS } from '../constants/news.constants'
 

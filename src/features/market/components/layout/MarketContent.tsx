@@ -9,23 +9,13 @@ import { SectorPerformance } from '../shared/SectorPerformance'
 import { StockDiscovery } from '../shared/StockDiscovery'
 import { useMarketOverview } from '../../hooks/useMarketOverview'
 import { useMarketRows } from '../../hooks/useMarketRows'
-import type { Market } from '../../types/market.types'
+import { Market } from '../../types/market.types'
 import { resourceStatus } from '../../utils/resource.utils'
 import { MarketDataState } from './MarketDataState'
 
 export function MarketContent({ market }: { market: Market }) {
-  const {
-    loading,
-    error,
-    refreshError,
-    snapshotError,
-    connection,
-    retry,
-    rows,
-    sectorError,
-    sectorLoading,
-    retrySectors,
-  } = useMarketRows(market)
+  const { loading, error, refreshError, snapshotError, connection, retry, rows } =
+    useMarketRows(market)
   const { chart, news, period, setPeriod } = useMarketOverview(market)
   const ready = !loading && !error
 
@@ -42,7 +32,9 @@ export function MarketContent({ market }: { market: Market }) {
       />
       {ready && <MarketHero rows={rows} />}
       <MarketTicker market={market} rows={rows} />
-      <div className="market-analysis-grid">
+      <div
+        className={`market-analysis-grid${market === Market.Saudi ? ' market-analysis-grid--with-sectors' : ''}`}
+      >
         <MarketChart
           market={market}
           status={resourceStatus(chart)}
@@ -52,12 +44,9 @@ export function MarketContent({ market }: { market: Market }) {
           onPeriodChange={setPeriod}
           onRetry={() => void chart.refetch()}
         />
-        <SectorPerformance
-          rows={rows}
-          loading={loading || sectorLoading}
-          error={sectorError}
-          onRetry={retrySectors}
-        />
+        {market === Market.Saudi && (
+          <SectorPerformance rows={rows} loading={loading} error={Boolean(error)} onRetry={retry} />
+        )}
       </div>
       {ready && <MarketMovers market={market} rows={rows} />}
       {ready && <MarketActivity market={market} rows={rows} />}

@@ -1,0 +1,340 @@
+.market-catalog__fund-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  align-items: start;
+  gap: 20px;
+}
+
+.market-catalog__fund-primary,
+.market-catalog__fund-aside {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.market-catalog__allocation-list,
+.market-catalog__documents,
+.market-catalog__zakat-history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.market-catalog__allocation,
+.market-catalog__zakat-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.market-catalog__allocation:last-child,
+.market-catalog__zakat-entry:last-child {
+  border-bottom: 0;
+}
+
+.market-catalog__document a,
+.market-catalog__document > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.market-catalog__document a:hover {
+  border-color: var(--primary);
+  background: var(--secondary);
+}
+
+.market-catalog__document > span {
+  color: var(--muted-foreground);
+}
+
+.market-catalog__zakat-note {
+  margin-bottom: 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .market-catalog__fund-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  }
+}
+
+@media (max-width: 700px) {
+  .market-catalog__fund-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.market-catalog__fund-picker {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.market-catalog__fund-search {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+
+.market-catalog__fund-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 1px 1px 7px;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.market-catalog__fund-card {
+  display: flex;
+  width: clamp(250px, 30vw, 320px);
+  min-width: 250px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.market-catalog__fund-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+}
+
+.market-catalog__fund-card.is-active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.market-catalog__fund-card-main,
+.market-catalog__fund-quote {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.market-catalog__fund-name,
+.market-catalog__fund-nav {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-catalog__fund-symbol {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market-catalog__fund-source-tag {
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+
+.market-catalog__fund-quote {
+  flex: 0 0 auto;
+  text-align: end;
+}
+
+.market-catalog__fund-change {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.market-catalog__fund-change.is-positive,
+.market-catalog__fund-current-value .is-positive {
+  color: var(--positive);
+}
+
+.market-catalog__fund-change.is-negative,
+.market-catalog__fund-current-value .is-negative {
+  color: var(--negative);
+}
+
+.market-catalog__fund-identity {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.market-catalog__fund-avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.market-catalog__fund-heading {
+  min-width: 0;
+}
+
+.market-catalog__fund-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.market-catalog__fund-badges h2 {
+  max-width: 100%;
+}
+
+.market-catalog__fund-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.market-catalog__fund-current-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.market-catalog__fund-current-value strong {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 750;
+}
+
+.market-catalog__fund-current-value > span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.market-catalog__fund-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.market-catalog__fund-header-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.market-catalog__fund-info-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.market-catalog__fund-info-bar > div {
+  display: grid;
+  min-width: 140px;
+  flex: 1 1 140px;
+  gap: 5px;
+  padding: 13px 16px;
+  border-inline-end: 1px solid var(--border);
+}
+
+.market-catalog__fund-info-bar > div:last-child {
+  border-inline-end: 0;
+}
+
+.market-catalog__fund-info-bar dt {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+
+.market-catalog__fund-info-bar dd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .market-catalog__fund-picker {
+    padding: 12px;
+  }
+
+  .market-catalog__fund-card {
+    width: 270px;
+    min-width: 270px;
+  }
+
+  .market-catalog__fund-identity {
+    gap: 12px;
+  }
+
+  .market-catalog__fund-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+
+  .market-catalog__fund-header-actions {
+    width: 100%;
+  }
+
+  .market-catalog__fund-header-actions button {
+    flex: 1;
+  }
+
+  .market-catalog__fund-info-bar > div {
+    min-width: 50%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .market-catalog__fund-info-bar > div:nth-child(even) {
+    border-inline-end: 0;
+  }
+
+  .market-catalog__fund-info-bar > div:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}

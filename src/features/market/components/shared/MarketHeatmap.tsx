@@ -8,7 +8,6 @@ import { routePaths } from '@/constants/routes'
 import { useLanguage } from '@/locales/LanguageContext'
 import type { Market, MarketListRow } from '@/features/market/types/market.types'
 import { getLocale, marketCurrencyFormatter } from '@/features/market/utils/format.utils'
-import './market-heatmap.css'
 
 export function MarketHeatmap({ market, rows }: { market: Market; rows: MarketListRow[] }) {
   const { t, language } = useLanguage()

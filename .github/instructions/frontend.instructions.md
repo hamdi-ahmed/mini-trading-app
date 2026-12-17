@@ -48,3 +48,6 @@ applyTo: 'src/**/*.{ts,tsx,css}'
   for application modules. Keep tests included in TypeScript validation.
 - Read public environment settings through `src/constants/AppEnvironments.ts`.
   Private market-provider keys belong only on the remote backend, never in `VITE_` variables.
+- Keep all CSS under `src/style`, grouped into theme, base, layout, shared UI and
+  feature modules. Import styles through `src/style/index.css` in the application
+  entry only; keep responsive and RTL rules with their owning stylesheet.

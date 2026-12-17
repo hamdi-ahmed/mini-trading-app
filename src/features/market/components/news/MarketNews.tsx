@@ -4,7 +4,6 @@ import { ResourceState } from '../../../../components/shared/ResourceState'
 import { useLanguage } from '../../../../locales/LanguageContext'
 import type { NewsArticle } from '../../types/news.types'
 import { NewsCard } from './NewsCard'
-import './news.css'
 
 export function MarketNews({
   articles,
