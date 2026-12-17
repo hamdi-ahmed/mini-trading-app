@@ -3,7 +3,7 @@ import type { AuthenticatedRequest, Instrument } from '../types/market.types'
 import { parseInstruments, parseLiveQuote, parseSaudiStocks } from '../utils/market.utils'
 
 const gateway = import.meta.env.VITE_MARKET_DATA_GATEWAY_PATH || '/v1/market-data'
-function gatewayPath() {
+export function gatewayPath() {
   if (!/^\/(?!\/)[a-zA-Z0-9/_-]+$/.test(gateway)) throw new Error('Invalid market data gateway path')
   return gateway.replace(/\/$/, '')
 }
