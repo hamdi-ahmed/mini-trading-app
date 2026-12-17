@@ -11,7 +11,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
       <BrowserRouter>
-        <AuthProvider><AppQueryProvider><App /></AppQueryProvider></AuthProvider>
+        <AuthProvider>
+          <AppQueryProvider>
+            <App />
+          </AppQueryProvider>
+        </AuthProvider>
       </BrowserRouter>
     </LanguageProvider>
   </StrictMode>,

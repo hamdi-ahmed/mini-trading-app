@@ -13,12 +13,33 @@ interface ResourceStateProps {
   children?: ReactNode
 }
 
-export function ResourceState({ loading, error, hasData, loadingMessage, errorMessage, onRetry, className, children }: ResourceStateProps) {
+export function ResourceState({
+  loading,
+  error,
+  hasData,
+  loadingMessage,
+  errorMessage,
+  onRetry,
+  className,
+  children,
+}: ResourceStateProps) {
   const { t } = useLanguage()
-  return <>
-    {loading && !hasData && <p className={className} role="status">{loadingMessage}</p>}
-    {error && <div className={className} role="alert">{errorMessage}{' '}
-      <AppButton className="text-link" onClick={onRetry} type="button">{t('retry')}</AppButton></div>}
-    {hasData && children}
-  </>
+  return (
+    <>
+      {loading && !hasData && (
+        <p className={className} role="status">
+          {loadingMessage}
+        </p>
+      )}
+      {error && (
+        <div className={className} role="alert">
+          {errorMessage}{' '}
+          <AppButton className="text-link" onClick={onRetry} type="button">
+            {t('retry')}
+          </AppButton>
+        </div>
+      )}
+      {hasData && children}
+    </>
+  )
 }

@@ -1,7 +1,11 @@
 import type { TranslationKey } from '../../../locales/translations'
 import type { QuoteMetric } from '../types/stock-details.types'
 
-export const QUOTE_METRICS: ReadonlyArray<{ key: QuoteMetric; label: TranslationKey; currency: boolean }> = [
+export const QUOTE_METRICS: ReadonlyArray<{
+  key: QuoteMetric
+  label: TranslationKey
+  currency: boolean
+}> = [
   { key: 'open', label: 'detailOpen', currency: true },
   { key: 'low', label: 'detailDayLow', currency: true },
   { key: 'high', label: 'detailDayHigh', currency: true },

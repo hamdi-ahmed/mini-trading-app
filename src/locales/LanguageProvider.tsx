@@ -13,11 +13,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.title = translations[language].brand
   }, [language])
 
-  const value = useMemo(() => ({
-    language,
-    toggleLanguage: () => setLanguage((current) => current === 'en' ? 'ar' : 'en'),
-    t: (key: keyof typeof translations.en) => translations[language][key],
-  }), [language])
+  const value = useMemo(
+    () => ({
+      language,
+      toggleLanguage: () => setLanguage((current) => (current === 'en' ? 'ar' : 'en')),
+      t: (key: keyof typeof translations.en) => translations[language][key],
+    }),
+    [language],
+  )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

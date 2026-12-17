@@ -2,16 +2,13 @@
 
 A React and TypeScript market dashboard being built in small, reviewable steps.
 The current app includes an Ejada-inspired responsive shell, English and Arabic with
-RTL, sign-in and stock lists connected to the capital-market backend.
+RTL, sign-in and a market screen connected to the capital-market backend.
 
 ## Run locally
 
 Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
 
-1. Set up and start the [capital-market backend](https://github.com/tarekhassan410/capital-market-be)
-   using its README. Configure a local `JWT_SECRET` and demo database as described
-   there; its default local address is `http://127.0.0.1:8080`.
-2. In this repository, run:
+1. In this repository, run:
 
    ```bash
    npm install
@@ -19,41 +16,69 @@ Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
    npm run dev
    ```
 
-3. Open the URL printed by Vite and sign in with the seeded demo account documented
-   in the backend README. If the backend runs elsewhere, adjust `VITE_API_PROXY_TARGET`
-   in `.env.local` and restart Vite.
+2. Open the URL printed by Vite and sign in with an account on the deployed
+   [demo backend](https://capital-market-be.fly.dev). The proxy targets that backend
+   by default. Browser requests still show a local `/api` URL because Vite forwards
+   them; they are not served by a local backend.
+
+For backend development, set `VITE_API_PROXY_TARGET=http://127.0.0.1:8080` in
+`.env.local`, start the backend using its README, and restart Vite.
 
 Run `npm test` for focused tests,
 `npm run lint` to check the code and `npm run build` to type-check and create a
 production build.
+Use `npm run format` to apply Prettier and `npm run format:check` to verify formatting.
 
-## Market lists
+## Market dashboard
 
-- The Saudi list uses the backend's batch quotes for a curated set of stocks. Prices
+- The Saudi heatmap uses all 50 stocks in the backend's curated demo catalog. Prices
   are illustrative demo data, not live market prices.
 - The overview shows an illustrative Saudi index chart and a US SPY ETF history
   chart from Alpaca IEX. Movers are calculated only from the displayed stock list,
   not the full market.
-- The US list resolves a curated set of stocks and combines backend snapshots with
+- The US heatmap resolves the same curated 25-stock universe as Ejada and combines backend snapshots with
   authenticated streaming updates. A price is marked live only after a fresh
   streaming observation in an open session; disconnected, stale and closed-session
   prices are labeled separately. Alpaca's IEX feed covers one US exchange, not the
   consolidated market.
-- US data requires backend-configured Alpaca credentials and an active live-data
-  entitlement. The UI shows an error when the service is unavailable; it does not
-  invent fallback prices. Search filters only the stocks displayed in the list.
+- US data is available to all authenticated users, including users without an app
+  subscription. It still requires backend-configured Alpaca credentials and the
+  provider's IEX permission. The UI shows an error when the service is unavailable; it does not
+  invent fallback prices. Search filters the displayed heatmap; the redundant stock
+  table has been removed. The expand control opens an accessible full-viewport
+  heatmap with keyboard focus containment, Escape dismissal and focus restoration.
 - Stock links open a details page with company information, price history and
   recent trades. Saudi details, history and trades are illustrative. US prices,
   history and trades use Alpaca IEX; company fundamentals use FMP when the backend
   has it configured. Partial or unavailable data is indicated in the UI.
-- The currently deployed gateway can time out for an uncached single-stock US
-  snapshot. In that case the detail page shows a warning instead of a price;
-  history, trades and fundamentals can still load independently.
+- Snapshots do not wait for the separate trading-clock request. When a current
+  session classification is unavailable, the price is not mislabeled as live.
 - Both the market and stock charts offer area and line views. Candlesticks are
   available only when the response contains complete, valid OHLC prices; they
   are never generated from closing prices.
 - Market news and article details use the backend's illustrative demo articles.
-  The news is not a live news feed.
+  The news is not a live news feed. HTTPS article images are displayed when supplied;
+  demo articles without photos use the same category-based Unsplash images as Ejada,
+  labeled as illustrative. The funds tab includes its separate `MF` news feed, and
+  fund article details link back to the funds tab.
+- Market breadth, gainers, losers, volume/value rankings, equal-size heatmap tiles,
+  sector performance and featured-stock sparklines cover the displayed universe,
+  not every stock on either exchange. Sector changes are equal-weight averages of
+  classified displayed stocks, not exchange sector indices. Missing metrics are
+  explicitly unavailable, never zero-filled.
+- Like Ejada's navigation bar, the sector marquee remains visible across authenticated
+  pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
+  rather than opening another live subscription. It pauses on hover/focus, supports
+  a pause control, respects reduced motion and mirrors its motion for RTL.
+- Saudi turnover is illustrative. US traded value is IEX daily volume multiplied
+  by its daily VWAP where available, not consolidated exchange turnover.
+- Mutual funds provide backend NAV, fund profiles, documents and historical NAV.
+  Bots provide backend strategy configurations, charts and activity. Both are
+  browse-only illustrative demo data; the screen does not place trades, start bots,
+  or accept fund subscriptions. Document links are disabled when not provided.
+- Charts provide area/line and actual-OHLC candle views, price/time axes, and
+  pointer, touch and keyboard price/time inspection. English digits are retained
+  in Arabic; dates use the Gregorian calendar.
 
 ## Server-state caching
 
@@ -74,7 +99,7 @@ or disconnected prices are not labeled as live.
 ## Planned scope
 
 - A backend-persisted stock watchlist.
-- Mutual-fund and bot browsing, stock-universe/provider coverage, and a market heatmap.
+- Full-exchange stock-universe coverage and a licensed Saudi data source.
 - Trading and bot controls where supported by the backend.
 
 The existing US market-data gateway supports US equities only. Fund data will be
@@ -98,7 +123,8 @@ endpoints do not enforce real MFA; this app does not present them as security fe
 
 ## Structure
 
-- `src/app`: application routes.
+- `src/app`: nested application route configuration and session-scoped query provider.
+- `src/constants`: route patterns/path builders, endpoint builders and stable query-key factories.
 - `src/components`: reusable layout and UI.
 - `src/features`: market and watchlist feature code.
 - `src/locales`: typed translations and language state.
@@ -109,7 +135,38 @@ application UI. The button and table use locally generated shadcn/ui primitives;
 `components.json` configures the shadcn CLI for adding further primitives.
 Feature-specific types, constants, utilities and components belong next to their
 owning feature; promote them to shared code when multiple features need them.
+The market feature follows this organization:
+
+```text
+src/features/market/
+  components/
+    funds/
+    international/
+    layout/
+    news/
+    saudi/
+    shared/
+    trading-bot/
+  constants/
+  hooks/
+  pages/
+  services/
+  types/
+  utils/
+```
+
+Route entries belong in `pages`; composition, tabs and the navigation marquee live
+in `components/layout`. Source-specific price presentations live under `saudi` and
+`international`, while charts, heatmaps and discovery reuse `components/shared`.
+Funds, bots and news own their presentation components and scoped styles. Data
+access stays in services/hooks; presentation does not duplicate network logic.
+Add route patterns in `src/constants/routes.ts` and register pages in
+`src/app/routes.tsx`. Use `routePaths` for parameterized links instead of scattering
+URL templates across components.
 Unavailable navigation actions are disabled until their features are in scope.
+`AppIcon`, `StockAvatar` and `BackLink` share icon, stock-logo and back-navigation
+presentation. News requests live in a dedicated news service rather than chart
+services. Logos use public FMP image URLs, with initials when a logo is unavailable.
 
 ## AI workflow
 

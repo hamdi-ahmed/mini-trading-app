@@ -12,21 +12,57 @@ import { AuthProvider } from './AuthProvider'
 import { useAuth } from './AuthContext'
 
 const user = { id: 'user-1', email: 'demo@example.com', firstName: 'Demo', lastName: 'User' }
-const tokens = { accessToken: 'access-token', refreshToken: 'refresh-token', expiresIn: 3600, tokenType: 'Bearer' }
+const tokens = {
+  accessToken: 'access-token',
+  refreshToken: 'refresh-token',
+  expiresIn: 3600,
+  tokenType: 'Bearer',
+}
 const response = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(status === 200 ? { success: true, data } : { success: false }), { status })
+  new Response(JSON.stringify(status === 200 ? { success: true, data } : { success: false }), {
+    status,
+  })
 
 function renderApp(path = '/') {
-  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthProvider><AppQueryProvider><App /></AppQueryProvider></AuthProvider></MemoryRouter></LanguageProvider>)
+  return render(
+    <LanguageProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <AuthProvider>
+          <AppQueryProvider>
+            <App />
+          </AppQueryProvider>
+        </AuthProvider>
+      </MemoryRouter>
+    </LanguageProvider>,
+  )
 }
 
 function RequestTester() {
   const { status, authorizedRequest, signOut } = useAuth()
   const [result, setResult] = useState('')
-  return <><AppButton disabled={status !== 'authenticated'} onClick={() => {
-    Promise.all([authorizedRequest('/v1/watchlists'), authorizedRequest('/v1/watchlists')])
-      .then(() => setResult('Loaded'), () => setResult('Failed'))
-  }} type="button">Load watchlist</AppButton><AppButton onClick={() => void signOut()} type="button">Sign out locally</AppButton><span>{result}</span></>
+  return (
+    <>
+      <AppButton
+        disabled={status !== 'authenticated'}
+        onClick={() => {
+          Promise.all([
+            authorizedRequest('/v1/watchlists'),
+            authorizedRequest('/v1/watchlists'),
+          ]).then(
+            () => setResult('Loaded'),
+            () => setResult('Failed'),
+          )
+        }}
+        type="button"
+      >
+        Load watchlist
+      </AppButton>
+      <AppButton onClick={() => void signOut()} type="button">
+        Sign out locally
+      </AppButton>
+      <span>{result}</span>
+    </>
+  )
 }
 
 beforeEach(() => {
@@ -40,16 +76,22 @@ afterEach(() => {
 
 describe('authentication', () => {
   it('protects routes, reports invalid credentials and returns to the requested page after login', async () => {
-    const fetchMock = vi.fn()
+    const fetchMock = vi
+      .fn()
       .mockResolvedValueOnce(response(null, 401))
       .mockResolvedValueOnce(response({ ...tokens, user }))
     vi.stubGlobal('fetch', fetchMock)
     renderApp('/watchlist')
 
-    fireEvent.change(await screen.findByLabelText('Email address'), { target: { value: 'demo@example.com' } })
+    fireEvent.change(await screen.findByLabelText('Email address'), {
+      target: { value: 'demo@example.com' },
+    })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Email or password is incorrect.')
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Email or password is incorrect.',
+    )
 
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
@@ -59,8 +101,13 @@ describe('authentication', () => {
   })
 
   it('refreshes an expired saved session before opening a protected page', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }))
-    const fetchMock = vi.fn().mockResolvedValue(response({ ...tokens, accessToken: 'renewed-token' }))
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }),
+    )
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(response({ ...tokens, accessToken: 'renewed-token' }))
     vi.stubGlobal('fetch', fetchMock)
     renderApp()
 
@@ -70,68 +117,116 @@ describe('authentication', () => {
   })
 
   it('clears rejected sessions and reports session expiry', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }))
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }),
+    )
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(null, 401)))
     renderApp()
 
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Your session has expired. Please sign in again.')
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Your session has expired. Please sign in again.',
+    )
     expect(sessionStorage.getItem('afaq.auth.session')).toBeNull()
   })
 
   it('lets the user retry a session refresh after a network failure', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }))
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(response(tokens))
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() - 1, user }),
+    )
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(response(tokens))
     vi.stubGlobal('fetch', fetchMock)
     renderApp()
 
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Unable to restore your session. Check your connection and try again.')
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Unable to restore your session. Check your connection and try again.',
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { name: 'Explore the markets' })).toBeTruthy()
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(2)
   })
 
   it('shares a refresh when concurrent authenticated requests are rejected', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
-    const fetchMock = vi.fn()
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }),
+    )
+    const fetchMock = vi
+      .fn()
       .mockResolvedValueOnce(response(null, 401))
       .mockResolvedValueOnce(response(null, 401))
       .mockResolvedValueOnce(response({ ...tokens, accessToken: 'renewed-token' }))
       .mockImplementation(() => Promise.resolve(response([])))
     vi.stubGlobal('fetch', fetchMock)
-    render(<AuthProvider><RequestTester /></AuthProvider>)
+    render(
+      <AuthProvider>
+        <RequestTester />
+      </AuthProvider>,
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Load watchlist' }))
     expect(await screen.findByText('Loaded')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(5)
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(1)
-    expect((fetchMock.mock.calls[4][1].headers as Headers).get('Authorization')).toBe('Bearer renewed-token')
+    expect((fetchMock.mock.calls[4][1].headers as Headers).get('Authorization')).toBe(
+      'Bearer renewed-token',
+    )
   })
 
   it('retains the query cache on token refresh but replaces it on a new sign-in', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }),
+    )
     let protectedCalls = 0
     let queryCalls = 0
     const fetchMock = vi.fn((url: string) => {
       if (url.endsWith('/login')) return Promise.resolve(response({ ...tokens, user }))
-      if (url.endsWith('/refresh')) return Promise.resolve(response({ ...tokens, accessToken: 'renewed-token' }))
+      if (url.endsWith('/refresh'))
+        return Promise.resolve(response({ ...tokens, accessToken: 'renewed-token' }))
       if (url.endsWith('/logout')) return Promise.resolve(response({ message: 'ok' }))
       protectedCalls += 1
-      return Promise.resolve(response(protectedCalls === 1 ? null : [], protectedCalls === 1 ? 401 : 200))
+      return Promise.resolve(
+        response(protectedCalls === 1 ? null : [], protectedCalls === 1 ? 401 : 200),
+      )
     })
     vi.stubGlobal('fetch', fetchMock)
     function CacheProbe() {
       const { status, signIn, signOut, authorizedRequest } = useAuth()
-      const { data } = useQuery({ queryKey: ['session-cache-test'], queryFn: async () => ++queryCalls,
-        enabled: status === 'authenticated', staleTime: Infinity })
+      const { data } = useQuery({
+        queryKey: ['session-cache-test'],
+        queryFn: async () => ++queryCalls,
+        enabled: status === 'authenticated',
+        staleTime: Infinity,
+      })
       const [result, setResult] = useState('')
-      return <>
-        <span>Cache value: {data ?? 'empty'}</span><span>{result}</span>
-        <AppButton onClick={() => void authorizedRequest('/v1/test').then(() => setResult('Refreshed'))}>Refresh token</AppButton>
-        <AppButton onClick={() => void signOut()}>Sign out</AppButton>
-        <AppButton onClick={() => void signIn(user.email, 'password')}>Sign in again</AppButton>
-      </>
+      return (
+        <>
+          <span>Cache value: {data ?? 'empty'}</span>
+          <span>{result}</span>
+          <AppButton
+            onClick={() => void authorizedRequest('/v1/test').then(() => setResult('Refreshed'))}
+          >
+            Refresh token
+          </AppButton>
+          <AppButton onClick={() => void signOut()}>Sign out</AppButton>
+          <AppButton onClick={() => void signIn(user.email, 'password')}>Sign in again</AppButton>
+        </>
+      )
     }
-    render(<AuthProvider><AppQueryProvider><CacheProbe /></AppQueryProvider></AuthProvider>)
+    render(
+      <AuthProvider>
+        <AppQueryProvider>
+          <CacheProbe />
+        </AppQueryProvider>
+      </AuthProvider>,
+    )
     expect(await screen.findByText('Cache value: 1')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Refresh token' }))
     expect(await screen.findByText('Refreshed')).toBeTruthy()
@@ -143,19 +238,32 @@ describe('authentication', () => {
   })
 
   it('does not restore a session if sign-out happens during token refresh', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
-    let resolveRefresh: (value: Response) => void = () => { throw new Error('Refresh not started') }
-    const refreshResponse = new Promise<Response>((resolve) => { resolveRefresh = resolve })
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }),
+    )
+    let resolveRefresh: (value: Response) => void = () => {
+      throw new Error('Refresh not started')
+    }
+    const refreshResponse = new Promise<Response>((resolve) => {
+      resolveRefresh = resolve
+    })
     const fetchMock = vi.fn((url: string) => {
       if (url.endsWith('/refresh')) return refreshResponse
       if (url.endsWith('/logout')) return Promise.resolve(response({ message: 'ok' }))
       return Promise.resolve(response(null, 401))
     })
     vi.stubGlobal('fetch', fetchMock)
-    render(<AuthProvider><RequestTester /></AuthProvider>)
+    render(
+      <AuthProvider>
+        <RequestTester />
+      </AuthProvider>,
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Load watchlist' }))
-    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/refresh'))).toBe(true))
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/refresh'))).toBe(true),
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Sign out locally' }))
     resolveRefresh(response(tokens))
     expect(await screen.findByText('Failed')).toBeTruthy()
@@ -163,14 +271,25 @@ describe('authentication', () => {
   })
 
   it('does not refresh an old session after a late unauthorized response', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
-    let resolveRequest: (value: Response) => void = () => { throw new Error('Request not started') }
-    const requestResponse = new Promise<Response>((resolve) => { resolveRequest = resolve })
-    const fetchMock = vi.fn((url: string) => url.endsWith('/logout')
-      ? Promise.resolve(response({ message: 'ok' }))
-      : requestResponse)
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }),
+    )
+    let resolveRequest: (value: Response) => void = () => {
+      throw new Error('Request not started')
+    }
+    const requestResponse = new Promise<Response>((resolve) => {
+      resolveRequest = resolve
+    })
+    const fetchMock = vi.fn((url: string) =>
+      url.endsWith('/logout') ? Promise.resolve(response({ message: 'ok' })) : requestResponse,
+    )
     vi.stubGlobal('fetch', fetchMock)
-    render(<AuthProvider><RequestTester /></AuthProvider>)
+    render(
+      <AuthProvider>
+        <RequestTester />
+      </AuthProvider>,
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Load watchlist' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sign out locally' }))
@@ -181,12 +300,18 @@ describe('authentication', () => {
   })
 
   it('signs out locally and reports when the backend logout cannot be confirmed', async () => {
-    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }),
+    )
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
     renderApp()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(sessionStorage.getItem('afaq.auth.session')).toBeNull())
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Signed out on this device, but the backend could not confirm the request.')
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Signed out on this device, but the backend could not confirm the request.',
+    )
   })
 })
