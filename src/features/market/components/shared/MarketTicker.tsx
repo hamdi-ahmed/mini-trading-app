@@ -1,3 +1,4 @@
+import { AutoMarquee } from '@/components/shared/AutoMarquee'
 import { useLanguage } from '@/locales/LanguageContext'
 import type { Market, MarketListRow } from '@/features/market/types/market.types'
 import { marketCurrencyFormatter } from '@/features/market/utils/format.utils'
@@ -10,7 +11,7 @@ export function MarketTicker({ market, rows }: { market: Market; rows: MarketLis
   )
   if (!pricedRows.length) return null
   return (
-    <div aria-label={t('stocks.tickerLabel')} className="market-ticker">
+    <AutoMarquee label={t('stocks.tickerLabel')} className="market-ticker">
       {pricedRows.map(({ symbol, price, status }) => (
         <div className="ticker-item" key={symbol}>
           <strong>{symbol}</strong>
@@ -18,6 +19,6 @@ export function MarketTicker({ market, rows }: { market: Market; rows: MarketLis
           <span>{status}</span>
         </div>
       ))}
-    </div>
+    </AutoMarquee>
   )
 }

@@ -29,6 +29,8 @@ const shared = {
   retry: 'Try again',
   viewFullscreen: 'View fullscreen',
   exitFullscreen: 'Exit fullscreen',
+  pauseScrolling: 'Pause scrolling: {label}',
+  resumeScrolling: 'Resume scrolling: {label}',
 } as const satisfies LocalizationDictionary
 
 export default shared

@@ -30,6 +30,8 @@ const shared = {
   retry: 'حاول مجدداً',
   viewFullscreen: 'عرض بملء الشاشة',
   exitFullscreen: 'إنهاء ملء الشاشة',
+  pauseScrolling: 'إيقاف التمرير مؤقتًا: {label}',
+  resumeScrolling: 'استئناف التمرير: {label}',
 } as const satisfies TranslationShape<typeof english>
 
 export default shared
