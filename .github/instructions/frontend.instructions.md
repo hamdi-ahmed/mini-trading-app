@@ -10,6 +10,9 @@ applyTo: "src/**/*.{ts,tsx,css}"
   state near the feature that owns them.
 - Use explicit types for external data and validate responses at integration boundaries.
 - Reuse existing shared components and semantic theme tokens before adding new ones.
+- Use `AppButton` for buttons, `AppTable` for tabular data, and `EmptyState` for
+  empty views; extend the shared components instead of recreating them in features.
+  The shadcn primitives live in `src/components/ui`.
 - Use accessible labels, keyboard interaction and responsive layouts. Preserve RTL
   behavior where supported by the adapted UI.
 - Display source and connection status accurately for prices, charts and heatmaps.

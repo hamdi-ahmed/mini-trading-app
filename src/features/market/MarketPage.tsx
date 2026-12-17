@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { AppButton } from '../../components/shared/AppButton'
+import { AppTable } from '../../components/shared/AppTable'
+import { EmptyState } from '../../components/shared/EmptyState'
 import { useLanguage } from '../../locales/LanguageContext'
 import type { TranslationKey } from '../../locales/translations'
 import { useMarketStocks } from './hooks/useMarketStocks'
@@ -40,24 +43,18 @@ function StockList({ market }: { market: Market }) {
       {state.error && <div className="market-message" role="alert">
         <p>{state.error === 'entitlement' ? t('liveRequirements') : t('marketUnavailable')}</p>
         {market === 'US' && state.error !== 'entitlement' && <p>{t('liveRequirements')}</p>}
-        <button className="text-link" onClick={state.retry} type="button">{t('retry')}</button>
+        <AppButton className="text-link" onClick={state.retry} type="button">{t('retry')}</AppButton>
       </div>}
       {!state.loading && !state.error && market === 'US' && state.snapshotError && <p className="market-warning" role="status">{t('snapshotError')}</p>}
-      {!state.loading && !state.error && market === 'US' && state.connection === 'unavailable' && <div className="market-warning" role="alert">{t('streamUnavailable')} <button className="text-link" onClick={state.retry} type="button">{t('retry')}</button></div>}
-      {!state.loading && !state.error && visible.length === 0 && <p className="market-message">{t('marketEmpty')}</p>}
+      {!state.loading && !state.error && market === 'US' && state.connection === 'unavailable' && <div className="market-warning" role="alert">{t('streamUnavailable')} <AppButton className="text-link" onClick={state.retry} type="button">{t('retry')}</AppButton></div>}
+      {!state.loading && !state.error && visible.length === 0 && <EmptyState className="market-message" title={t('marketEmpty')} />}
       {!state.loading && !state.error && visible.length > 0 && (
-        <div className="stock-table-container">
-          <table className="stock-table">
-            <thead><tr><th scope="col">{t('stockName')}</th><th scope="col">{t('price')}</th><th scope="col">{t('priceStatus')}</th></tr></thead>
-            <tbody>{visible.map((stock) => (
-              <tr key={stock.symbol}>
-                <td><Link className="stock-link" to={`/stocks/${market}/${encodeURIComponent(stock.symbol)}`}><strong>{stock.symbol}</strong><span>{stock.name}</span></Link></td>
-                <td><bdi>{stock.price === undefined ? '—' : formatter.format(stock.price)}</bdi></td>
-                <td><span className="stock-status">{stock.status}</span></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
+        <AppTable className="stock-table" containerClassName="stock-table-container" rows={visible} rowKey={(stock) => stock.symbol}
+          columns={[
+            { key: 'name', label: t('stockName'), render: (stock) => <Link className="stock-link" to={`/stocks/${market}/${encodeURIComponent(stock.symbol)}`}><strong>{stock.symbol}</strong><span>{stock.name}</span></Link> },
+            { key: 'price', label: t('price'), render: (stock) => <bdi>{stock.price === undefined ? '—' : formatter.format(stock.price)}</bdi> },
+            { key: 'status', label: t('priceStatus'), render: (stock) => <span className="stock-status">{stock.status}</span> },
+          ]} />
       )}
     </section>
   )
@@ -77,10 +74,10 @@ export function MarketPage() {
     <div className="page-content">
       <header><p className="eyebrow">{t('marketOverview')}</p><h1 className="page-title">{t('exploreMarkets')}</h1><p className="page-description">{t('marketDescription')}</p></header>
       <div aria-label={t('marketSections')} className="market-tabs" role="group">
-        <button aria-pressed={market === 'SA'} onClick={() => selectMarket('SA')} type="button">{t('saudiMarket')}</button>
-        <button aria-pressed={market === 'US'} onClick={() => selectMarket('US')} type="button">{t('internationalMarket')}</button>
-        <button disabled title={t('comingSoon')} type="button">{t('mutualFunds')}</button>
-        <button disabled title={t('comingSoon')} type="button">{t('tradingBots')}</button>
+        <AppButton aria-pressed={market === 'SA'} onClick={() => selectMarket('SA')} type="button">{t('saudiMarket')}</AppButton>
+        <AppButton aria-pressed={market === 'US'} onClick={() => selectMarket('US')} type="button">{t('internationalMarket')}</AppButton>
+        <AppButton disabled title={t('comingSoon')} type="button">{t('mutualFunds')}</AppButton>
+        <AppButton disabled title={t('comingSoon')} type="button">{t('tradingBots')}</AppButton>
       </div>
       <StockList key={market} market={market} />
     </div>
