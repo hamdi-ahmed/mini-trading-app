@@ -1,13 +1,14 @@
 import { Newspaper } from 'lucide-react'
 import { Link } from 'react-router'
-import { AppButton } from '../../../components/shared/AppButton'
 import { EmptyState } from '../../../components/shared/EmptyState'
+import { ResourceState } from '../../../components/shared/ResourceState'
 import { useLanguage } from '../../../locales/LanguageContext'
-import type { NewsArticle } from '../services/overview.service'
+import type { NewsArticle } from '../types/news.types'
 
-export function MarketNews({ articles, status, onRetry }: {
+export function MarketNews({ articles, status, error, onRetry }: {
   articles: NewsArticle[]
   status: 'loading' | 'ready' | 'error'
+  error: boolean
   onRetry: () => void
 }) {
   const { t, language } = useLanguage()
@@ -16,9 +17,8 @@ export function MarketNews({ articles, status, onRetry }: {
     <section className="news-section" aria-labelledby="market-news-title">
       <header className="news-header"><span className="news-icon"><Newspaper aria-hidden="true" size={20} /></span>
         <div><h2 id="market-news-title">{t('latestNews')}</h2><p>{t('newsDescription')}</p></div></header>
-      {status === 'loading' && <p role="status">{t('newsLoading')}</p>}
-      {status === 'error' && <div className="news-message"><p role="alert">{t('newsUnavailable')}</p>
-        <AppButton className="text-link" onClick={onRetry} type="button">{t('retry')}</AppButton></div>}
+      <ResourceState className="news-message" loading={status === 'loading'} error={error} hasData={status === 'ready'}
+        loadingMessage={t('newsLoading')} errorMessage={t('newsUnavailable')} onRetry={onRetry} />
       {status === 'ready' && articles.length === 0 && <EmptyState className="news-message" title={t('newsEmpty')} />}
       {status === 'ready' && articles.length > 0 && <div className="news-grid">
         {articles.map((article) => <article className="news-card" key={article.id}>

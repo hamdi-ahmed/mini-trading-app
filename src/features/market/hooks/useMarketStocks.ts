@@ -1,102 +1,98 @@
-import { useEffect, useState } from 'react'
-import { useAuth } from '../../auth/AuthContext'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
 import { ApiError } from '../../../lib/api'
+import { useAuth } from '../../auth/AuthContext'
 import { SNAPSHOT_INTERVAL_MS } from '../constants/market.constants'
+import { MARKET_QUERY_STALE_MS, marketQueryKeys } from '../constants/query.constants'
 import { startMarketStream } from '../services/market-stream'
 import { loadInstruments, loadSaudiStocks, loadSnapshots } from '../services/market.service'
-import type { FeedConnection, FeedMode, Instrument, LiveQuote, Market, SaudiStock } from '../types/market.types'
+import { Market } from '../types/market.types'
+import type { FeedConnection, FeedMode, Instrument, LiveQuote } from '../types/market.types'
 import { mergeLiveQuote } from '../utils/market.utils'
 
-interface MarketState {
-  loading: boolean
-  error: 'unavailable' | 'entitlement' | null
-  snapshotError: boolean
-  saudiStocks: SaudiStock[]
-  instruments: Instrument[]
-  quotes: Record<string, LiveQuote>
-  modes: Record<string, FeedMode>
-  connection: FeedConnection
-}
-
-const initialState = (): MarketState => ({
-  loading: true, error: null, snapshotError: false, saudiStocks: [], instruments: [], quotes: {}, modes: {}, connection: 'connecting',
-})
+const EMPTY_INSTRUMENTS: Instrument[] = []
 
 export function useMarketStocks(market: Market, detailSymbol?: string) {
   const { authorizedRequest } = useAuth()
-  const [state, setState] = useState(initialState)
+  const [streamQuotes, setStreamQuotes] = useState<Record<string, LiveQuote>>({})
+  const [modes, setModes] = useState<Record<string, FeedMode>>({})
+  const [connection, setConnection] = useState<FeedConnection>('connecting')
   const [attempt, setAttempt] = useState(0)
   const [now, setNow] = useState(Date.now)
+  const isUs = market === Market.US
+
+  const saudi = useQuery({
+    queryKey: marketQueryKeys.saudiStocks(),
+    queryFn: ({ signal }) => loadSaudiStocks(authorizedRequest, signal),
+    staleTime: MARKET_QUERY_STALE_MS.saudiStocks,
+    enabled: !isUs,
+  })
+  const identity = useQuery({
+    queryKey: marketQueryKeys.instruments(detailSymbol),
+    queryFn: ({ signal }) => loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined),
+    staleTime: MARKET_QUERY_STALE_MS.instruments,
+    enabled: isUs,
+  })
+  const instruments = identity.data ?? EMPTY_INSTRUMENTS
+  const snapshots = useQuery({
+    queryKey: marketQueryKeys.snapshots(instruments.map(({ id }) => id)),
+    queryFn: ({ signal }) => loadSnapshots(authorizedRequest, instruments, signal),
+    staleTime: MARKET_QUERY_STALE_MS.prices,
+    refetchInterval: SNAPSHOT_INTERVAL_MS,
+    refetchIntervalInBackground: true,
+    enabled: isUs && instruments.length > 0,
+  })
 
   useEffect(() => {
-    const controller = new AbortController()
-    let stopStream: (() => void) | undefined
-    let pollTimer: ReturnType<typeof setInterval> | undefined
-    let clockTimer: ReturnType<typeof setInterval> | undefined
-    const { signal } = controller
-
-    const applyQuote = (quote: LiveQuote) => {
-      if (signal.aborted) return
-      setState((current) => ({ ...current, quotes: { ...current.quotes,
-        [quote.instrumentId]: mergeLiveQuote(current.quotes[quote.instrumentId], quote) } }))
-    }
-
-    const start = async () => {
-      try {
-        if (market === 'SA') {
-          const saudiStocks = await loadSaudiStocks(authorizedRequest, signal)
-          if (!signal.aborted) setState((current) => ({ ...current, loading: false, saudiStocks }))
-          return
+    if (!isUs || instruments.length === 0) return
+    let active = true
+    const timer = setInterval(() => setNow(Date.now()), 1_000)
+    const stop = startMarketStream(authorizedRequest, instruments, {
+      onConnection: (next) => {
+        if (!active) return
+        setConnection(next)
+        if (next !== 'connected') {
+          setModes({})
+          setStreamQuotes((current) => Object.fromEntries(
+            Object.entries(current).map(([id, quote]) => [id, { ...quote, priceSource: 'snapshot' as const }]),
+          ))
         }
-        const instruments = await loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined)
-        if (signal.aborted) return
-        setState((current) => ({ ...current, loading: false, instruments }))
-        const refreshSnapshots = async () => {
-          try {
-            const quotes = await loadSnapshots(authorizedRequest, instruments, signal)
-            if (signal.aborted) return
-            for (const quote of quotes) applyQuote(quote)
-            setState((current) => ({ ...current, snapshotError: false }))
-          } catch {
-            if (!signal.aborted) setState((current) => ({ ...current, snapshotError: true }))
-          }
-        }
-        void refreshSnapshots()
-        pollTimer = setInterval(() => { void refreshSnapshots() }, SNAPSHOT_INTERVAL_MS)
-        clockTimer = setInterval(() => setNow(Date.now()), 1_000)
-        stopStream = startMarketStream(authorizedRequest, instruments, {
-          onConnection: (connection) => {
-            if (!signal.aborted) setState((current) => ({
-              ...current, connection,
-              modes: connection === 'connected' ? current.modes : {},
-              quotes: connection === 'connected' ? current.quotes : Object.fromEntries(
-                Object.entries(current.quotes).map(([id, quote]) => [id, { ...quote, priceSource: 'snapshot' as const }]),
-              ),
-            }))
-          },
-          onMode: (id, mode) => {
-            if (!signal.aborted) setState((current) => ({ ...current, modes: { ...current.modes, [id]: mode } }))
-          },
-          onQuote: applyQuote,
-        }, detailSymbol ? 'detail' : 'list')
-      } catch (error) {
-        if (!signal.aborted) setState((current) => ({
-          ...current, loading: false, error: error instanceof ApiError && error.status === 403 ? 'entitlement' : 'unavailable',
-        }))
-      }
-    }
-    void start()
-    return () => {
-      controller.abort()
-      stopStream?.()
-      clearInterval(pollTimer)
-      clearInterval(clockTimer)
-    }
-  }, [market, authorizedRequest, attempt, detailSymbol])
+      },
+      onMode: (id, mode) => {
+        if (active) setModes((current) => ({ ...current, [id]: mode }))
+      },
+      onQuote: (quote) => {
+        if (active) setStreamQuotes((current) => ({ ...current,
+          [quote.instrumentId]: mergeLiveQuote(current[quote.instrumentId], quote) }))
+      },
+    }, detailSymbol ? 'detail' : 'list')
+    return () => { active = false; clearInterval(timer); stop() }
+  }, [authorizedRequest, instruments, isUs, detailSymbol, attempt])
 
+  const quotes = useMemo(() => {
+    const merged: Record<string, LiveQuote> = {}
+    for (const quote of snapshots.data ?? []) merged[quote.instrumentId] = quote
+    for (const quote of Object.values(streamQuotes)) merged[quote.instrumentId] = mergeLiveQuote(merged[quote.instrumentId], quote)
+    return merged
+  }, [snapshots.data, streamQuotes])
+
+  const primary = isUs ? identity : saudi
+  const error = primary.isError && !primary.data
+    ? primary.error instanceof ApiError && primary.error.status === 403 ? 'entitlement' as const : 'unavailable' as const
+    : null
   const retry = () => {
-    setState(initialState())
-    setAttempt((current) => current + 1)
+    if (isUs) {
+      if (identity.isError) void identity.refetch()
+      if (instruments.length) void snapshots.refetch()
+      setModes({})
+      setStreamQuotes({})
+      setConnection('connecting')
+      setAttempt((current) => current + 1)
+    } else {
+      void saudi.refetch()
+    }
   }
-  return { ...state, now, retry }
+
+  return { loading: primary.isPending, error, refreshError: primary.isError && primary.data !== undefined, snapshotError: snapshots.isError,
+    saudiStocks: saudi.data ?? [], instruments, quotes, modes, connection, now, retry }
 }

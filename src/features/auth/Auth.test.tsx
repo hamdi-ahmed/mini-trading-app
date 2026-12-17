@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
 import { AppButton } from '../../components/shared/AppButton'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../app/App'
+import { AppQueryProvider } from '../../app/AppQueryProvider'
 import { LanguageProvider } from '../../locales/LanguageProvider'
 import { AuthProvider } from './AuthProvider'
 import { useAuth } from './AuthContext'
@@ -15,7 +17,7 @@ const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(status === 200 ? { success: true, data } : { success: false }), { status })
 
 function renderApp(path = '/') {
-  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter></LanguageProvider>)
+  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthProvider><AppQueryProvider><App /></AppQueryProvider></AuthProvider></MemoryRouter></LanguageProvider>)
 }
 
 function RequestTester() {
@@ -103,6 +105,41 @@ describe('authentication', () => {
     expect(fetchMock).toHaveBeenCalledTimes(5)
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(1)
     expect((fetchMock.mock.calls[4][1].headers as Headers).get('Authorization')).toBe('Bearer renewed-token')
+  })
+
+  it('retains the query cache on token refresh but replaces it on a new sign-in', async () => {
+    sessionStorage.setItem('afaq.auth.session', JSON.stringify({ ...tokens, expiresAt: Date.now() + 60_000, user }))
+    let protectedCalls = 0
+    let queryCalls = 0
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith('/login')) return Promise.resolve(response({ ...tokens, user }))
+      if (url.endsWith('/refresh')) return Promise.resolve(response({ ...tokens, accessToken: 'renewed-token' }))
+      if (url.endsWith('/logout')) return Promise.resolve(response({ message: 'ok' }))
+      protectedCalls += 1
+      return Promise.resolve(response(protectedCalls === 1 ? null : [], protectedCalls === 1 ? 401 : 200))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    function CacheProbe() {
+      const { status, signIn, signOut, authorizedRequest } = useAuth()
+      const { data } = useQuery({ queryKey: ['session-cache-test'], queryFn: async () => ++queryCalls,
+        enabled: status === 'authenticated', staleTime: Infinity })
+      const [result, setResult] = useState('')
+      return <>
+        <span>Cache value: {data ?? 'empty'}</span><span>{result}</span>
+        <AppButton onClick={() => void authorizedRequest('/v1/test').then(() => setResult('Refreshed'))}>Refresh token</AppButton>
+        <AppButton onClick={() => void signOut()}>Sign out</AppButton>
+        <AppButton onClick={() => void signIn(user.email, 'password')}>Sign in again</AppButton>
+      </>
+    }
+    render(<AuthProvider><AppQueryProvider><CacheProbe /></AppQueryProvider></AuthProvider>)
+    expect(await screen.findByText('Cache value: 1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh token' }))
+    expect(await screen.findByText('Refreshed')).toBeTruthy()
+    expect(screen.getByText('Cache value: 1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    expect(await screen.findByText('Cache value: empty')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }))
+    expect(await screen.findByText('Cache value: 2')).toBeTruthy()
   })
 
   it('does not restore a session if sign-out happens during token refresh', async () => {
