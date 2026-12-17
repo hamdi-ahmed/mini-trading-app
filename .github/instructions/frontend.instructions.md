@@ -1,7 +1,7 @@
 ---
 name: Frontend conventions
 description: React and TypeScript conventions for the trading frontend
-applyTo: "src/**/*.{ts,tsx,css}"
+applyTo: 'src/**/*.{ts,tsx,css}'
 ---
 
 # Frontend conventions
@@ -26,6 +26,18 @@ applyTo: "src/**/*.{ts,tsx,css}"
 - Use shared typed enum-like values for recurring domain choices and avoid duplicated
   literals. Keep TypeScript compatible with the project's erasable-syntax setting.
 - Provide clear English and Arabic translations for user-visible states, labels and
-  accessible names. Format dates and numbers for the selected locale.
+  accessible names. Preserve English digits and Gregorian dates in both languages;
+  use the shared locale helper rather than raw locale strings.
 - Use React Query for reusable server state with stable typed keys and session isolation.
   Choose freshness for each source and expose failed refreshes alongside cached data.
+- Keep API paths in `src/constants/endpoints.ts` and query keys in
+  `src/constants/queriesKeys.ts`. Group domain requests in dedicated services.
+- Reuse `AppIcon`, `StockAvatar` and `BackLink` for consistent iconography and navigation.
+- Run Prettier with the project configuration; verify `npm run format:check`.
+- Keep route patterns/path builders in `src/constants/routes.ts` and route registration
+  in `src/app/routes.tsx`; use builders for parameterized navigation.
+- Market route entries belong in `features/market/pages`. Group presentation under
+  `components/{layout,saudi,international,funds,trading-bot,news,shared}` and keep
+  feature hooks, services, constants, types and utilities at the feature root.
+- Match reference layouts using existing data contracts and shared UI. Label
+  illustrative article images and never imply browse-only controls execute trades.
