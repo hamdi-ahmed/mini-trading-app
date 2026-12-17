@@ -1,4 +1,5 @@
 import { SAUDI_SYMBOLS, US_SYMBOLS } from '../constants/market.constants'
+import { Market } from '../types/market.types'
 import type { AuthenticatedRequest, Instrument } from '../types/market.types'
 import { parseInstruments, parseLiveQuote, parseSaudiStocks } from '../utils/market.utils'
 
@@ -9,14 +10,14 @@ export function gatewayPath() {
 }
 
 export async function loadSaudiStocks(request: AuthenticatedRequest, signal: AbortSignal) {
-  const params = new URLSearchParams({ market: 'SA', symbols: SAUDI_SYMBOLS.join(',') })
+  const params = new URLSearchParams({ market: Market.Saudi, symbols: SAUDI_SYMBOLS.join(',') })
   return parseSaudiStocks(await request(`/v1/market/quotes/batch?${params}`, { signal }))
 }
 
 export async function loadInstruments(request: AuthenticatedRequest, signal: AbortSignal, symbols: readonly string[] = US_SYMBOLS) {
   const instruments = parseInstruments(await request(`${gatewayPath()}/instruments/resolve`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ market: 'US', symbols }), signal,
+    body: JSON.stringify({ market: Market.US, symbols }), signal,
   }))
   if (instruments.length !== symbols.length || new Set(instruments.map((item) => item.symbol)).size !== symbols.length ||
     new Set(instruments.map((item) => item.id)).size !== symbols.length ||
