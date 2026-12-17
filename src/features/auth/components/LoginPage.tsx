@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Brand } from '../../../components/shared/Brand'
+import { AppButton } from '../../../components/shared/AppButton'
 import { ApiError } from '../../../lib/api'
 import { useLanguage } from '../../../locales/LanguageContext'
 import { useAuth } from '../AuthContext'
@@ -21,7 +22,7 @@ export function LoginPage() {
 
   if (status === 'loading') return <main className="session-state" role="status">{t('sessionLoading')}</main>
   if (status === 'unavailable') {
-    return <main className="session-state"><p role="alert">{t('sessionUnavailable')}</p><button className="primary-button" onClick={retry} type="button">{t('retry')}</button></main>
+    return <main className="session-state"><p role="alert">{t('sessionUnavailable')}</p><AppButton className="primary-button" onClick={retry} type="button">{t('retry')}</AppButton></main>
   }
   if (status === 'authenticated') return <Navigate replace to={from} />
 
@@ -58,7 +59,7 @@ export function LoginPage() {
         </svg>
       </section>
       <section className="login-content">
-        <button aria-label={t('switchLanguage')} className="language-button login-language" onClick={toggleLanguage} type="button">{t('languageLabel')}</button>
+        <AppButton aria-label={t('switchLanguage')} className="language-button login-language" onClick={toggleLanguage} type="button">{t('languageLabel')}</AppButton>
         <div className="login-card">
           <div className="login-mobile-brand"><Brand /></div>
           <h2>{t('signIn')}</h2>
@@ -69,7 +70,7 @@ export function LoginPage() {
             <label htmlFor="password">{t('password')}</label>
             <input autoComplete="current-password" id="password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
             {notice && <p className="form-message" role="alert">{notice}</p>}
-            <button className="primary-button" disabled={pending} type="submit">{pending ? t('signingIn') : t('signIn')}</button>
+            <AppButton className="primary-button" disabled={pending} type="submit">{pending ? t('signingIn') : t('signIn')}</AppButton>
           </form>
         </div>
       </section>
