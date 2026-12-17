@@ -27,6 +27,8 @@ const shared = {
   pageNotFoundDescription: 'The address may be incorrect or the page may have moved.',
   returnToMarket: 'Return to market',
   retry: 'Try again',
+  close: 'Close',
+  noData: 'No data',
   viewFullscreen: 'View fullscreen',
   exitFullscreen: 'Exit fullscreen',
   pauseScrolling: 'Pause scrolling: {label}',

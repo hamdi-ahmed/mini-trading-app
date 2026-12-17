@@ -9,7 +9,7 @@ export function useNewsDetails(id: string) {
   const { authorizedRequest } = useAuth()
   return useQuery({
     queryKey: marketQueryKeys.article(id, language),
-    queryFn: ({ signal }) => loadNewsDetails(authorizedRequest, id, language, signal),
+    queryFn: () => loadNewsDetails(authorizedRequest, id, language),
     staleTime: MARKET_QUERY_STALE_MS.news,
   })
 }

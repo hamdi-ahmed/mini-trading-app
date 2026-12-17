@@ -1,0 +1,292 @@
+.watchlist {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.watchlist--panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.watchlist-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 12px;
+}
+.watchlist-header h1,
+.watchlist-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 750;
+}
+.watchlist-header h1 svg,
+.watchlist-header h2 svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.watchlist-header p,
+.watchlist-hint {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.watchlist-header-actions,
+.watchlist-toolbar,
+.watchlist-toolbar > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.watchlist-toolbar {
+  justify-content: space-between;
+  padding: 8px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.watchlist-toolbar > span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.watchlist-body {
+  min-height: 0;
+  padding: 0 16px 16px;
+}
+.watchlist--panel .watchlist-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.watchlist-message {
+  margin-block: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.watchlist-message--error {
+  color: var(--negative);
+}
+.watchlist-message--success {
+  color: var(--positive);
+}
+.watchlist-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 12px;
+  text-align: center;
+}
+.watchlist-empty h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.watchlist-empty p {
+  max-width: 28ch;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.watchlist-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.watchlist-row:last-child {
+  border-bottom: 0;
+}
+.watchlist-row:hover {
+  background: var(--muted);
+}
+.watchlist-row .stock-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.watchlist-row .watchlist-drag:enabled {
+  cursor: grab;
+}
+.watchlist-row .watchlist-drag:enabled:active {
+  cursor: grabbing;
+}
+.watchlist-drag {
+  flex: 0 0 20px;
+  min-height: 36px;
+  color: var(--muted-foreground);
+}
+.watchlist-stock-link,
+.watchlist-stock-name {
+  min-width: 0;
+}
+.watchlist-stock-link {
+  flex: 1;
+  text-decoration: none;
+}
+.watchlist-stock-link:hover strong {
+  color: var(--primary);
+}
+.watchlist-stock-name {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font-size: 12px;
+}
+.watchlist-stock-name strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+.watchlist-stock-name > span,
+.watchlist-stock-name small {
+  color: var(--muted-foreground);
+}
+.watchlist-stock-name small,
+.watchlist-price small {
+  font-size: 10px;
+}
+.watchlist-price {
+  display: grid;
+  flex: 0 1 auto;
+  max-width: 38%;
+  gap: 4px;
+  text-align: end;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.watchlist-price > small:not(.mover-positive, .mover-negative) {
+  color: var(--muted-foreground);
+}
+.watchlist-move-actions {
+  display: flex;
+  flex-direction: column;
+}
+.watchlist-row-menu {
+  flex-shrink: 0;
+}
+.watchlist-row-menu summary {
+  display: grid;
+  width: 28px;
+  height: 36px;
+  place-items: center;
+  list-style: none;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+.watchlist-row-menu summary::-webkit-details-marker {
+  display: none;
+}
+.watchlist-row-menu > div {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 12px;
+  z-index: 2;
+  min-width: 128px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(24 33 43 / 12%);
+}
+.watchlist-row-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  color: var(--negative);
+  font-size: 12px;
+}
+.watchlist-bookmark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--card);
+}
+.stock-search {
+  padding: 16px 20px;
+}
+.watchlist-search-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.stock-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+.stock-search .market-tabs {
+  display: flex;
+  margin-block: 16px;
+}
+.stock-search-results {
+  margin-top: 12px;
+}
+.stock-search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 6px;
+  border-radius: 10px;
+  text-align: start;
+}
+.stock-search-row:enabled:hover {
+  background: var(--muted);
+}
+.stock-search-row:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.stock-search-row .watchlist-stock-name {
+  flex: 1;
+}
+@media (max-width: 480px) {
+  .watchlist-header {
+    padding: 16px 12px 8px;
+  }
+  .watchlist-header-actions {
+    gap: 0;
+  }
+  .watchlist-toolbar {
+    padding-inline: 12px;
+  }
+  .watchlist-body {
+    padding-inline: 8px;
+  }
+  .watchlist-row {
+    gap: 6px;
+  }
+  .watchlist-row .stock-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 10px;
+  }
+  .watchlist-stock-name strong {
+    font-size: 12px;
+  }
+  .stock-search {
+    padding-inline: 12px;
+  }
+}

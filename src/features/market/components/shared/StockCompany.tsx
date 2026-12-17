@@ -5,6 +5,7 @@ import type { QueryResource } from '@/features/market/types/resource.types'
 import type { CompanyDetails } from '@/features/market/types/stock-details.types'
 import { getLocale } from '@/features/market/utils/format.utils'
 import { companyMetrics, saudiSourceKey } from '@/features/market/utils/stockDetails.utils'
+import { ApiError } from '@/lib/api'
 
 export function StockCompany({
   market,
@@ -14,7 +15,8 @@ export function StockCompany({
   query: QueryResource<CompanyDetails>
 }) {
   const { t, language } = useLanguage()
-  const { data: details, isPending, isError, refetch } = query
+  const { data: details, isPending, isError, refetch, error } = query
+  const rateLimited = market === Market.US && error instanceof ApiError && error.status === 429
   const number = new Intl.NumberFormat(getLocale(language), { maximumFractionDigits: 2 })
   const description =
     language === 'ar' ? (details?.descriptionAr ?? details?.description) : details?.description
@@ -31,7 +33,12 @@ export function StockCompany({
           error={isError}
           hasData={Boolean(details)}
           loadingMessage={t('stocks.marketLoading')}
-          errorMessage={t('stocks.details.companyUnavailable')}
+          errorMessage={t(
+            rateLimited
+              ? 'stocks.details.fundamentalsLimited'
+              : 'stocks.details.companyUnavailable',
+          )}
+          retryAt={rateLimited ? error.retryAt : undefined}
           onRetry={() => void refetch()}
         />
         {details && (

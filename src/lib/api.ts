@@ -1,25 +1,34 @@
 import { BASE_URL } from '@/constants/AppEnvironments'
 
+const DEFAULT_RATE_LIMIT_MS = 60_000
+
 export class ApiError extends Error {
   readonly status?: number
+  readonly retryAt?: number
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, retryAt?: number) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.retryAt = retryAt ?? (status === 429 ? Date.now() + DEFAULT_RATE_LIMIT_MS : undefined)
   }
 }
 
-const configuredBase = BASE_URL
-
-function apiUrl(path: string) {
-  if (!/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(configuredBase)) {
-    throw new ApiError('VITE_BASE_URL must be a same-origin path')
-  }
-  if (!path.startsWith('/') || path.startsWith('//')) {
+export function apiUrl(path: string, base = BASE_URL) {
+  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\') || path.includes('#')) {
     throw new ApiError('API path must start with a single slash')
   }
-  return `${configuredBase.replace(/\/$/, '')}${path}`
+  if (/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(base)) return `${base.replace(/\/$/, '')}${path}`
+  let url: URL
+  try {
+    url = new URL(base)
+  } catch {
+    throw new ApiError('VITE_BASE_URL must be an HTTPS URL or same-origin path')
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new ApiError('VITE_BASE_URL must be an HTTPS URL without credentials, query or fragment')
+  }
+  return `${url.href.replace(/\/$/, '')}${path}`
 }
 
 export async function apiRequest(path: string, init: RequestInit = {}): Promise<unknown> {
@@ -33,7 +42,21 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
     throw new ApiError('Unable to connect to the backend')
   }
 
-  if (!response.ok) throw new ApiError('Backend request failed', response.status)
+  if (!response.ok) {
+    const retryAfter = response.headers.get('Retry-After')
+    const seconds = retryAfter?.trim() ? Number(retryAfter) : NaN
+    const retryAt =
+      Number.isFinite(seconds) && seconds >= 0
+        ? Date.now() + seconds * 1_000
+        : Date.parse(retryAfter ?? '')
+    throw new ApiError(
+      'Backend request failed',
+      response.status,
+      response.status === 429 && Number.isFinite(retryAt) && retryAt > Date.now()
+        ? retryAt
+        : undefined,
+    )
+  }
 
   let body: unknown
   try {

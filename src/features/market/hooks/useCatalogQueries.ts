@@ -23,7 +23,7 @@ export function useFundsCatalog(enabled = true) {
   const { authorizedRequest } = useCatalogScope()
   return useQuery({
     queryKey: catalogQueryKeys.funds(),
-    queryFn: ({ signal }) => loadMutualFunds(authorizedRequest, signal),
+    queryFn: () => loadMutualFunds(authorizedRequest),
     enabled,
     staleTime: CATALOG_STALE_TIME,
   })
@@ -33,7 +33,7 @@ export function useFundCatalogDetails(symbol: string) {
   const { authorizedRequest } = useCatalogScope()
   return useQuery({
     queryKey: catalogQueryKeys.fund(symbol),
-    queryFn: ({ signal }) => loadMutualFundDetails(authorizedRequest, symbol, signal),
+    queryFn: () => loadMutualFundDetails(authorizedRequest, symbol),
     enabled: Boolean(symbol),
     staleTime: CATALOG_STALE_TIME,
   })
@@ -43,7 +43,7 @@ export function useFundCatalogHistory(symbol: string) {
   const { authorizedRequest } = useCatalogScope()
   return useQuery({
     queryKey: catalogQueryKeys.fundHistory(symbol),
-    queryFn: ({ signal }) => loadMutualFundHistory(authorizedRequest, symbol, signal),
+    queryFn: () => loadMutualFundHistory(authorizedRequest, symbol),
     enabled: Boolean(symbol),
     staleTime: CATALOG_STALE_TIME,
   })
@@ -53,7 +53,7 @@ export function useBotsCatalog(enabled = true) {
   const { authorizedRequest, language } = useCatalogScope()
   return useQuery({
     queryKey: catalogQueryKeys.bots(language),
-    queryFn: ({ signal }) => loadTradingBots(authorizedRequest, language, signal),
+    queryFn: () => loadTradingBots(authorizedRequest, language),
     enabled,
     staleTime: CATALOG_STALE_TIME,
   })
@@ -64,8 +64,7 @@ export function useBotsCatalogDetails(bots: TradingBot[]) {
   return useQueries({
     queries: bots.map((bot) => ({
       queryKey: catalogQueryKeys.bot(bot.id, language),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        loadTradingBotDetails(authorizedRequest, bot.id, language, signal),
+      queryFn: () => loadTradingBotDetails(authorizedRequest, bot.id, language),
       staleTime: CATALOG_STALE_TIME,
     })),
   })
@@ -75,7 +74,7 @@ export function useBotCatalogDetails(id: string) {
   const { authorizedRequest, language } = useCatalogScope()
   return useQuery({
     queryKey: catalogQueryKeys.bot(id, language),
-    queryFn: ({ signal }) => loadTradingBotDetails(authorizedRequest, id, language, signal),
+    queryFn: () => loadTradingBotDetails(authorizedRequest, id, language),
     enabled: Boolean(id),
     staleTime: CATALOG_STALE_TIME,
   })

@@ -7,7 +7,7 @@ export function useSaudiStocks(enabled = true) {
   const { authorizedRequest } = useAuth()
   return useQuery({
     queryKey: marketQueryKeys.saudiStocks(),
-    queryFn: ({ signal }) => loadSaudiStocks(authorizedRequest, signal),
+    queryFn: () => loadSaudiStocks(authorizedRequest),
     staleTime: MARKET_QUERY_STALE_MS.saudiStocks,
     enabled,
   })

@@ -25,15 +25,15 @@ export function useMarketStocks(market: Market, detailSymbol?: string) {
   const saudi = useSaudiStocks(!isUs)
   const identity = useQuery({
     queryKey: marketQueryKeys.instruments(detailSymbol),
-    queryFn: ({ signal }) =>
-      loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined),
+    queryFn: () =>
+      loadInstruments(authorizedRequest, undefined, detailSymbol ? [detailSymbol] : undefined),
     staleTime: MARKET_QUERY_STALE_MS.instruments,
     enabled: isUs,
   })
   const instruments = identity.data ?? EMPTY_INSTRUMENTS
   const snapshots = useQuery({
     queryKey: marketQueryKeys.snapshots(instruments.map(({ id }) => id)),
-    queryFn: ({ signal }) => loadSnapshots(authorizedRequest, instruments, signal),
+    queryFn: () => loadSnapshots(authorizedRequest, instruments),
     staleTime: MARKET_QUERY_STALE_MS.prices,
     refetchInterval: SNAPSHOT_INTERVAL_MS,
     refetchIntervalInBackground: true,

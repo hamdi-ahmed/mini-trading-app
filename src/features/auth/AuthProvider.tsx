@@ -30,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sessionRef = useRef<AuthSession | null>(initial.session)
   const generation = useRef(0)
   const refreshRef = useRef<Promise<AuthSession> | null>(null)
+  const sessionController = useRef(new AbortController())
 
   const save = useCallback((next: AuthSession | null) => {
     authService.writeSession(next)
@@ -61,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const handleRefreshError = useCallback(
     (error: unknown) => {
       if (error instanceof ApiError && error.status === 401) {
+        sessionController.current.abort()
+        sessionController.current = new AbortController()
         generation.current += 1
         setSessionGeneration(generation.current)
         save(null)
@@ -88,6 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     async (email: string, password: string) => {
       const next = await authService.login(email, password)
+      sessionController.current.abort()
+      sessionController.current = new AbortController()
       generation.current += 1
       setSessionGeneration(generation.current)
       refreshRef.current = null
@@ -102,13 +107,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       let current = sessionRef.current
       if (!current) throw new ApiError('No active session', 401)
       const started = generation.current
+      const requestSignal = init.signal
+        ? AbortSignal.any([init.signal, sessionController.current.signal])
+        : sessionController.current.signal
       const ensureCurrent = () => {
         if (started !== generation.current) throw new Error('Session changed during request')
       }
       const run = (token: string) => {
         const headers = new Headers(init.headers)
         headers.set('Authorization', `Bearer ${token}`)
-        return apiRequest(path, { ...init, headers })
+        return apiRequest(path, { ...init, headers, signal: requestSignal })
       }
       try {
         if (current.expiresAt <= Date.now()) current = await refresh(current)
@@ -135,6 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const current = sessionRef.current
+    sessionController.current.abort()
+    sessionController.current = new AbortController()
     generation.current += 1
     setSessionGeneration(generation.current)
     refreshRef.current = null

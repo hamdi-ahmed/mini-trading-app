@@ -2,6 +2,9 @@
 @import './theme.css';
 @import './base.css';
 @import './layout/app-shell.css';
+@import './layout/side-menu.css';
+@import './shared/dialog.css';
+@import './shared/toast.css';
 @import './shared/components.css';
 @import './shared/fullscreen-panel.css';
 @import './shared/marquee.css';
@@ -15,3 +18,4 @@
 @import './features/market/trading-bots.css';
 @import './features/market/news.css';
 @import './features/market/stock-details.css';
+@import './features/watchlist/watchlist.css';
