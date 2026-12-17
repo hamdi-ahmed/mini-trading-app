@@ -51,7 +51,7 @@ describe('authentication', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByRole('heading', { name: 'Watchlist' })).toBeTruthy()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/login')).toHaveLength(2)
     expect(sessionStorage.getItem('afaq.auth.session')).toContain('access-token')
   })
 
@@ -84,7 +84,7 @@ describe('authentication', () => {
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Unable to restore your session. Check your connection and try again.')
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { name: 'Explore the markets' })).toBeTruthy()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(2)
   })
 
   it('shares a refresh when concurrent authenticated requests are rejected', async () => {

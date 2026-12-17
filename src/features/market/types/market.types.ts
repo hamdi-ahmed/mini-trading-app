@@ -1,0 +1,39 @@
+export type Market = 'SA' | 'US'
+export type FeedConnection = 'connecting' | 'connected' | 'reconnecting' | 'unavailable'
+export type FeedMode = 'streaming' | 'snapshot' | 'unsupported'
+export type MarketSession = 'open' | 'closed' | 'extended' | 'unknown'
+
+export interface Instrument {
+  id: string
+  symbol: string
+  name: string
+  market: 'US'
+  currency: 'USD'
+  exchange: string
+  tradable: boolean
+}
+
+export interface Observation {
+  value: number
+  asOf: string
+  sequence: number
+}
+
+export interface LiveQuote {
+  instrumentId: string
+  session: MarketSession
+  receivedAt: string
+  price?: Observation
+  priceSource: 'snapshot' | 'stream'
+  previousClose?: Observation
+}
+
+export interface SaudiStock {
+  symbol: string
+  name: string
+  nameAr: string
+  price: number
+  isMock: boolean
+}
+
+export type AuthenticatedRequest = (path: string, init?: RequestInit) => Promise<unknown>
