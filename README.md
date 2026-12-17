@@ -1,7 +1,7 @@
 # Afaq Markets
 
 A React and TypeScript market dashboard being built in small, reviewable steps.
-The current app includes an Ejada-inspired responsive shell, English and Arabic with
+The current app includes a responsive shell, English and Arabic with
 RTL, sign-in and a market screen connected to the capital-market backend.
 
 ## Run locally
@@ -38,7 +38,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 - The overview shows an illustrative Saudi index chart and a US SPY ETF history
   chart from Alpaca IEX. Movers are calculated only from the displayed stock list,
   not the full market.
-- The US heatmap resolves the same curated 25-stock universe as Ejada and combines backend snapshots with
+- The US heatmap resolves a curated 25-stock universe and combines backend snapshots with
   authenticated streaming updates. A price is marked live only after a fresh
   streaming observation in an open session; disconnected, stale and closed-session
   prices are labeled separately. Alpaca's IEX feed covers one US exchange, not the
@@ -49,7 +49,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   invent fallback prices. Search filters the displayed heatmap; the redundant stock
   table has been removed. The expand control opens an accessible full-viewport
   heatmap with keyboard focus containment, Escape dismissal and focus restoration.
-- Stock links open an Ejada-style details layout with company information, a price
+- Stock links open a details layout with company information, a price
   header, market snapshot, history, recent trades and news. Saudi quotes and company
   profiles use the authenticated backend Sahmk proxy; delayed observations are
   explicitly labeled and never described as live. Saudi history and trades remain
@@ -63,7 +63,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   are never generated from closing prices.
 - Market news and article details use the backend's illustrative demo articles.
   The news is not a live news feed. HTTPS article images are displayed when supplied;
-  demo articles without photos use the same category-based Unsplash images as Ejada,
+  demo articles without photos use category-based Unsplash images,
   labeled as illustrative. The funds tab includes its separate `MF` news feed, and
   fund article details link back to the funds tab.
 - Market breadth, gainers, losers, volume/value rankings, equal-size heatmap tiles,
@@ -78,7 +78,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   scrolls within the available space. On smaller screens they stack at natural heights.
   The navigation menu toggle appears only on mobile/tablet layouts, not beside the
   desktop navigation.
-- Like Ejada's navigation bar, the sector marquee remains visible across authenticated
+- The sector marquee remains visible across authenticated
   pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
   rather than opening another live subscription. It pauses on hover/focus, supports
   a pause control, respects reduced motion and mirrors its motion for RTL.
@@ -106,7 +106,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 
 ## Watchlist
 
-- The Ejada-style side rail opens a docked watchlist on desktop and a bottom sheet
+- The side rail opens a docked watchlist on desktop and a bottom sheet
   on mobile/tablet. It supports Arabic/RTL, keyboard access, Escape dismissal and
   focus restoration. Other rail actions remain unavailable.
 - Add stocks through the searchable Saudi/international catalogs or the bookmark
@@ -121,8 +121,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 - Saudi watchlist quotes retain their actual source label (the demo backend
   currently returns illustrative quotes). US quotes require saved instrument
   identity and use the existing Alpaca IEX integration, never demo US prices.
-  The deployed gateway currently reports `savedItemIdentity: false`; like Ejada,
-  the app explains why US additions are blocked until the backend supports them.
+  The deployed gateway currently reports `savedItemIdentity: false`; the app explains why US additions are blocked until the backend supports them.
 - Password fields have accessible show/hide controls with English/Arabic labels.
   Stock-details trades use their natural height; news appears below in a full-width,
   responsive horizontal grid rather than a tall side column.
@@ -177,7 +176,7 @@ Direct cross-origin deployments require backend CORS support. Do not commit `.en
 credentials. Provider credentials belong on the backend, not in browser code.
 Public environment access is centralized in `src/constants/AppEnvironments.ts`.
 The optional LogoKit token is intended for public browser image requests. Do not
-copy Ejada's private Sahmk credential into a `VITE_SAHMK_API_KEY` variable.
+put a private Sahmk credential in a `VITE_SAHMK_API_KEY` variable.
 
 The deployed backend holds `SAHMK_API_KEY` and `SAHMK_BASE_URL` server-side and
 provides authenticated `/v1/sahmk/quote/:symbol` and `/v1/sahmk/company/:symbol`
@@ -277,7 +276,7 @@ with their owning module. The shadcn configuration points at the same entry file
 
 ### Localization and tests
 
-Translations follow the Ejada language/domain layout:
+Translations follow a language/domain layout:
 
 ```text
 src/locales/
