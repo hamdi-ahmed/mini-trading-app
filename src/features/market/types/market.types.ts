@@ -34,6 +34,15 @@ export interface SaudiStock {
   nameAr: string
   price: number
   isMock: boolean
+  changePercent?: number
+}
+
+export interface MarketListRow {
+  symbol: string
+  name: string
+  price?: number
+  status: string
+  changePercent?: number
 }
 
 export type AuthenticatedRequest = (path: string, init?: RequestInit) => Promise<unknown>

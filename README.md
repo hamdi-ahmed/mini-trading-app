@@ -31,6 +31,9 @@ production build.
 
 - The Saudi list uses the backend's batch quotes for a curated set of stocks. Prices
   are illustrative demo data, not live market prices.
+- The overview shows an illustrative Saudi index chart and a US SPY ETF history
+  chart from Alpaca IEX. Movers are calculated only from the displayed stock list,
+  not the full market.
 - The US list resolves a curated set of stocks and combines backend snapshots with
   authenticated streaming updates. A price is marked live only after a fresh
   streaming observation in an open session; disconnected, stale and closed-session
@@ -40,6 +43,8 @@ production build.
   entitlement. The UI shows an error when the service is unavailable; it does not
   invent fallback prices. Search filters only the stocks displayed in the list.
 - Stock links currently lead to a placeholder; details and charts are planned next.
+- Market news and article details use the backend's illustrative demo articles.
+  The news is not a live news feed.
 
 ## Planned scope
 

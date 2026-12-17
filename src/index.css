@@ -134,6 +134,64 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .stock-link:hover strong { color: var(--primary); text-decoration: underline; }
 .stock-link span { color: var(--muted-foreground); }
 .stock-status { display: inline-block; padding: 5px 8px; border-radius: 999px; background: #eff2f5; color: #34445a; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.market-content { display: grid; min-width: 0; gap: 20px; }
+.market-ticker { display: flex; gap: 26px; overflow-x: auto; padding: 13px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.ticker-item { display: flex; flex-shrink: 0; align-items: baseline; gap: 8px; font-size: 12px; white-space: nowrap; }
+.ticker-item strong { color: var(--primary); }
+.ticker-item span, .overview-source { color: var(--muted-foreground); font-size: 11px; }
+.overview-chart, .movers-card, .news-section { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.overview-chart { padding: clamp(18px, 3vw, 26px); background: linear-gradient(135deg, #f1f5ff, var(--card) 50%); }
+.overview-chart-header, .overview-section-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.overview-chart-header h2, .overview-section-header h2, .news-header h2 { font-size: 17px; font-weight: 700; }
+.overview-kicker { margin-bottom: 4px; color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.overview-source { margin-top: 12px; line-height: 1.5; }
+.chart-periods { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
+.chart-periods button { padding: 6px 10px; border-radius: 6px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; }
+.chart-periods button[aria-pressed="true"] { background: #edf2ff; color: var(--primary); }
+.chart-latest { display: grid; gap: 4px; margin-top: 22px; }
+.chart-latest span { color: var(--muted-foreground); font-size: 12px; }
+.chart-latest strong { font-size: clamp(25px, 3vw, 36px); font-weight: 750; line-height: 1.2; }
+.market-chart-svg { display: block; width: 100%; height: 215px; margin-top: 18px; }
+.chart-grid { fill: none; stroke: var(--border); stroke-dasharray: 4 5; stroke-width: 1; }
+.chart-dates { display: flex; direction: ltr; justify-content: space-between; gap: 12px; color: var(--muted-foreground); font-size: 11px; }
+.overview-placeholder { display: grid; min-height: 150px; place-content: center; justify-items: center; gap: 10px; color: var(--muted-foreground); font-size: 13px; text-align: center; }
+.overview-section-header { margin-bottom: 12px; }
+.overview-section-header p, .news-header p { margin-top: 4px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.movers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.movers-card { padding: 18px; }
+.movers-card h3 { margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+.movers-card li + li { border-top: 1px solid var(--border); }
+.movers-card li a { display: flex; align-items: center; gap: 10px; padding: 10px 0; text-decoration: none; }
+.movers-card li a:hover strong { color: var(--primary); }
+.mover-rank { width: 18px; color: var(--muted-foreground); font-size: 12px; text-align: center; }
+.mover-avatar { display: grid; width: 34px; height: 34px; flex-shrink: 0; place-items: center; border-radius: 10px; background: #edf2ff; color: var(--primary); font-size: 11px; font-weight: 700; }
+.mover-name { display: grid; min-width: 0; flex: 1; gap: 2px; font-size: 13px; }
+.mover-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mover-name small, .movers-empty { color: var(--muted-foreground); font-size: 11px; }
+.mover-value { display: grid; justify-items: end; gap: 2px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.mover-positive, .mover-negative { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.mover-positive { color: #087c56; }
+.mover-negative { color: #b42335; }
+.movers-empty { padding: 28px 0; text-align: center; }
+.news-section { padding: clamp(18px, 3vw, 26px); }
+.news-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.news-icon { display: grid; width: 42px; height: 42px; flex-shrink: 0; place-items: center; border-radius: 12px; background: #edf2ff; color: var(--primary); }
+.news-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.news-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.news-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted-foreground); font-size: 11px; }
+.news-meta span { color: var(--primary); font-weight: 700; }
+.news-card h3 { margin-top: 12px; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.news-card h3 a { text-decoration: none; }
+.news-card h3 a:hover { color: var(--primary); text-decoration: underline; }
+.news-card p { margin-top: 6px; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
+.news-message { display: grid; justify-items: start; gap: 8px; padding: 20px 0; color: var(--muted-foreground); font-size: 13px; }
+.news-detail-page { max-width: 900px; }
+.news-detail { margin-top: 20px; padding: clamp(22px, 4vw, 40px); border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.news-detail h1 { margin-top: 12px; font-size: clamp(26px, 4vw, 38px); font-weight: 750; line-height: 1.2; }
+.news-detail-meta { margin-top: 14px; color: var(--muted-foreground); font-size: 12px; }
+.news-detail-summary { margin-top: 24px; font-size: 17px; font-weight: 600; line-height: 1.7; }
+.news-detail blockquote { margin-top: 24px; padding: 14px 18px; border-inline-start: 3px solid var(--primary); background: #edf2ff; line-height: 1.7; }
+.news-detail-paragraph { margin-top: 18px; color: var(--muted-foreground); font-size: 15px; line-height: 1.8; }
 
 @media (max-width: 1100px) {
   .market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -172,4 +230,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .section-heading { align-items: flex-start; }
   .stock-panel-header { align-items: stretch; flex-direction: column; }
   .stock-filter { width: 100%; }
+  .overview-chart-header { align-items: flex-start; flex-direction: column; }
+  .market-chart-svg { height: 170px; }
+  .movers-grid, .news-grid { grid-template-columns: 1fr; }
 }
