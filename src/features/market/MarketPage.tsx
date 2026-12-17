@@ -4,20 +4,14 @@ import { AppButton } from '../../components/shared/AppButton'
 import { AppTable } from '../../components/shared/AppTable'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { useLanguage } from '../../locales/LanguageContext'
-import type { TranslationKey } from '../../locales/translations'
 import { MarketChart } from './components/MarketChart'
 import { MarketMovers } from './components/MarketMovers'
 import { MarketNews } from './components/MarketNews'
+import { statusLabels } from './constants/feed-status'
 import { useMarketOverview } from './hooks/useMarketOverview'
 import { useMarketStocks } from './hooks/useMarketStocks'
 import type { Market, MarketListRow } from './types/market.types'
 import { quoteStatus } from './utils/market.utils'
-
-const statusLabels: Record<ReturnType<typeof quoteStatus>, TranslationKey> = {
-  live: 'feedLive', snapshot: 'feedSnapshot', stale: 'feedStale', closed: 'feedClosed',
-  extended: 'feedExtended', reconnecting: 'feedReconnecting', unavailable: 'feedUnavailable',
-  unsupported: 'feedUnsupported', loading: 'feedWaiting',
-}
 
 function MarketContent({ market }: { market: Market }) {
   const { t, language } = useLanguage()

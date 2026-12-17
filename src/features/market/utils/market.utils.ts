@@ -6,9 +6,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isTimestamp = (value: unknown): value is string =>
   typeof value === 'string' && Number.isFinite(Date.parse(value))
 
-function observation(value: unknown): Observation | undefined {
+function observation(value: unknown, allowZero = false): Observation | undefined {
   if (value == null) return undefined
-  if (!isRecord(value) || typeof value.value !== 'number' || !Number.isFinite(value.value) || value.value <= 0 ||
+  if (!isRecord(value) || typeof value.value !== 'number' || !Number.isFinite(value.value) || (allowZero ? value.value < 0 : value.value <= 0) ||
     !isTimestamp(value.asOf) || typeof value.sequence !== 'number' || !Number.isSafeInteger(value.sequence) || value.sequence < 0) {
     throw new Error('Invalid price observation')
   }
@@ -49,7 +49,9 @@ export function parseLiveQuote(value: unknown, priceSource: LiveQuote['priceSour
     throw new Error('Invalid live quote')
   }
   return { instrumentId: value.instrumentId, session: value.session, receivedAt: value.receivedAt, priceSource,
-    price: observation(value.price), previousClose: observation(value.previousClose) }
+    price: observation(value.price), previousClose: observation(value.previousClose), bid: observation(value.bid),
+    ask: observation(value.ask), dayOpen: observation(value.dayOpen), dayHigh: observation(value.dayHigh),
+    dayLow: observation(value.dayLow), volume: observation(value.volume, true) }
 }
 
 function newest(previous?: Observation, incoming?: Observation): Observation | undefined {
@@ -68,7 +70,16 @@ export function mergeLiveQuote(previous: LiveQuote | undefined, incoming: LiveQu
     price.asOf === incoming.price.asOf && price.sequence === incoming.price.sequence
   const priceSource = price === incoming.price || (samePrice && incoming.priceSource === 'stream')
     ? incoming.priceSource : previous.priceSource
-  return { ...latest, price, priceSource, previousClose: newest(previous.previousClose, incoming.previousClose) }
+  return { ...latest, price, priceSource, previousClose: newest(previous.previousClose, incoming.previousClose),
+    bid: newest(previous.bid, incoming.bid), ask: newest(previous.ask, incoming.ask),
+    dayOpen: newest(previous.dayOpen, incoming.dayOpen), dayHigh: newest(previous.dayHigh, incoming.dayHigh),
+    dayLow: newest(previous.dayLow, incoming.dayLow), volume: newest(previous.volume, incoming.volume) }
+}
+
+export function iexDailyValue(quote: LiveQuote | undefined, observation: Observation | undefined): number | undefined {
+  if (!quote?.price || !observation) return undefined
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
+  return date.format(new Date(quote.price.asOf)) === date.format(new Date(observation.asOf)) ? observation.value : undefined
 }
 
 export function quoteStatus(quote: LiveQuote | undefined, mode: FeedMode, connection: FeedConnection, now: number) {

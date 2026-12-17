@@ -9,7 +9,7 @@ interface StreamCallbacks {
   onQuote: (quote: LiveQuote) => void
 }
 
-export function startMarketStream(request: AuthenticatedRequest, instruments: Instrument[], callbacks: StreamCallbacks) {
+export function startMarketStream(request: AuthenticatedRequest, instruments: Instrument[], callbacks: StreamCallbacks, priority: 'list' | 'detail' = 'list') {
   const controller = new AbortController()
   const ids = new Set(instruments.map((item) => item.id))
   let socket: WebSocket | undefined
@@ -59,7 +59,7 @@ export function startMarketStream(request: AuthenticatedRequest, instruments: In
             authenticated = true
             clearTimeout(timeout)
             callbacks.onConnection('connected')
-            socket?.send(JSON.stringify({ type: 'subscriptions', subscriptions: instruments.map((item) => ({ instrumentId: item.id, priority: 'list' })) }))
+            socket?.send(JSON.stringify({ type: 'subscriptions', subscriptions: instruments.map((item) => ({ instrumentId: item.id, priority })) }))
             timeout = setTimeout(() => fail(true), 10_000)
             return
           }

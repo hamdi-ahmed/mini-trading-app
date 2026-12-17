@@ -42,19 +42,28 @@ production build.
 - US data requires backend-configured Alpaca credentials and an active live-data
   entitlement. The UI shows an error when the service is unavailable; it does not
   invent fallback prices. Search filters only the stocks displayed in the list.
-- Stock links currently lead to a placeholder; details and charts are planned next.
+- Stock links open a details page with company information, price history and
+  recent trades. Saudi details, history and trades are illustrative. US prices,
+  history and trades use Alpaca IEX; company fundamentals use FMP when the backend
+  has it configured. Partial or unavailable data is indicated in the UI.
+- The currently deployed gateway can time out for an uncached single-stock US
+  snapshot. In that case the detail page shows a warning instead of a price;
+  history, trades and fundamentals can still load independently.
+- Both the market and stock charts offer area and line views. Candlesticks are
+  available only when the response contains complete, valid OHLC prices; they
+  are never generated from closing prices.
 - Market news and article details use the backend's illustrative demo articles.
   The news is not a live news feed.
 
 ## Planned scope
 
-- Stock details and historical charts.
 - A backend-persisted stock watchlist.
-- Mutual-fund and bot browsing, plus a compact market heatmap.
+- Mutual-fund and bot browsing, stock-universe/provider coverage, and a market heatmap.
+- Trading and bot controls where supported by the backend.
 
 The existing US market-data gateway supports US equities only. Fund data will be
-identified as illustrative where appropriate. Trading and bot controls are outside
-the planned scope.
+identified as illustrative where appropriate. Trading and bot controls must use
+real backend operations, not simulated client-only actions.
 
 ## Configuration
 

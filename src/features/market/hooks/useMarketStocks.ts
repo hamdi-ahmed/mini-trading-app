@@ -22,7 +22,7 @@ const initialState = (): MarketState => ({
   loading: true, error: null, snapshotError: false, saudiStocks: [], instruments: [], quotes: {}, modes: {}, connection: 'connecting',
 })
 
-export function useMarketStocks(market: Market) {
+export function useMarketStocks(market: Market, detailSymbol?: string) {
   const { authorizedRequest } = useAuth()
   const [state, setState] = useState(initialState)
   const [attempt, setAttempt] = useState(0)
@@ -48,7 +48,7 @@ export function useMarketStocks(market: Market) {
           if (!signal.aborted) setState((current) => ({ ...current, loading: false, saudiStocks }))
           return
         }
-        const instruments = await loadInstruments(authorizedRequest, signal)
+        const instruments = await loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined)
         if (signal.aborted) return
         setState((current) => ({ ...current, loading: false, instruments }))
         const refreshSnapshots = async () => {
@@ -78,7 +78,7 @@ export function useMarketStocks(market: Market) {
             if (!signal.aborted) setState((current) => ({ ...current, modes: { ...current.modes, [id]: mode } }))
           },
           onQuote: applyQuote,
-        })
+        }, detailSymbol ? 'detail' : 'list')
       } catch (error) {
         if (!signal.aborted) setState((current) => ({
           ...current, loading: false, error: error instanceof ApiError && error.status === 403 ? 'entitlement' : 'unavailable',
@@ -92,7 +92,7 @@ export function useMarketStocks(market: Market) {
       clearInterval(pollTimer)
       clearInterval(clockTimer)
     }
-  }, [market, authorizedRequest, attempt])
+  }, [market, authorizedRequest, attempt, detailSymbol])
 
   const retry = () => {
     setState(initialState())

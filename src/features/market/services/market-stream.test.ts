@@ -64,4 +64,15 @@ describe('market stream', () => {
     expect(FakeSocket.instances).toHaveLength(2)
     stop()
   })
+
+  it('subscribes with detail priority when requested', async () => {
+    const request = vi.fn().mockResolvedValue({ ticket: 'ticket' })
+    const stop = startMarketStream(request, instruments, { onConnection: vi.fn(), onMode: vi.fn(), onQuote: vi.fn() }, 'detail')
+    await flush()
+    FakeSocket.instances[0].message({ type: 'authenticated' })
+    expect(JSON.parse(FakeSocket.instances[0].send.mock.calls[0][0])).toEqual({
+      type: 'subscriptions', subscriptions: [{ instrumentId: 'alpaca:1', priority: 'detail' }],
+    })
+    stop()
+  })
 })
