@@ -2,7 +2,7 @@
 
 A React and TypeScript market dashboard being built in small, reviewable steps.
 The current app includes an Ejada-inspired responsive shell, English and Arabic with
-RTL, and sign-in against the capital-market backend. Market data is not connected yet.
+RTL, sign-in and stock lists connected to the capital-market backend.
 
 ## Run locally
 
@@ -27,22 +27,36 @@ Run `npm test` for focused tests,
 `npm run lint` to check the code and `npm run build` to type-check and create a
 production build.
 
+## Market lists
+
+- The Saudi list uses the backend's batch quotes for a curated set of stocks. Prices
+  are illustrative demo data, not live market prices.
+- The US list resolves a curated set of stocks and combines backend snapshots with
+  authenticated streaming updates. A price is marked live only after a fresh
+  streaming observation in an open session; disconnected, stale and closed-session
+  prices are labeled separately. Alpaca's IEX feed covers one US exchange, not the
+  consolidated market.
+- US data requires backend-configured Alpaca credentials and an active live-data
+  entitlement. The UI shows an error when the service is unavailable; it does not
+  invent fallback prices. Search filters only the stocks displayed in the list.
+- Stock links currently lead to a placeholder; details and charts are planned next.
+
 ## Planned scope
 
-- US and Saudi stock lists, stock details and historical charts.
+- Stock details and historical charts.
 - A backend-persisted stock watchlist.
 - Mutual-fund and bot browsing, plus a compact market heatmap.
 
-The existing US market-data gateway requires authentication, a live-data entitlement
-and backend-configured Alpaca credentials. It supports US equities only. Saudi and fund
-data will be identified as snapshots or illustrative where appropriate. Trading and
-bot controls are outside the planned scope.
+The existing US market-data gateway supports US equities only. Fund data will be
+identified as illustrative where appropriate. Trading and bot controls are outside
+the planned scope.
 
 ## Configuration
 
 The Vite development server proxies `/api` requests and WebSocket upgrades to the
 backend configured by `VITE_API_PROXY_TARGET`. `VITE_BASE_URL` must be a same-origin
-path. For a production deployment, configure a same-origin `/api` reverse proxy
+path. Set `VITE_MARKET_DATA_GATEWAY_PATH` if the backend gateway is mounted somewhere
+other than `/v1/market-data`. For a production deployment, configure a same-origin `/api` reverse proxy
 with WebSocket upgrade support and TLS. Do not commit `.env.local` or provider
 credentials. Provider credentials belong on the backend, not in browser code.
 
