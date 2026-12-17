@@ -1,29 +1,24 @@
 import type { Language } from '../../../locales/translations'
-import type { AuthenticatedRequest, Market } from '../types/market.types'
+import { isRecord, isTimestamp } from '../../../lib/validation'
+import { CHART_INTERVALS } from '../constants/market.constants'
+import type { ChartPeriod, ChartPoint } from '../types/chart.types'
+import type { NewsArticle, NewsDetails } from '../types/news.types'
+import { Market } from '../types/market.types'
+import type { AuthenticatedRequest } from '../types/market.types'
 import { gatewayPath } from './market.service'
 
-export type ChartPeriod = '1D' | '1W' | '1M' | '3M' | '1Y'
-export interface ChartPoint { timestamp: string; close: number; open?: number; high?: number; low?: number }
-export interface NewsArticle { id: string; title: string; summary: string; source: string; publishedAt: string }
-export interface NewsDetails extends NewsArticle { market: Market; content: string[]; highlight: string }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-const isTimestamp = (value: unknown): value is string =>
-  typeof value === 'string' && Number.isFinite(Date.parse(value))
-
 export async function loadMarketChart(request: AuthenticatedRequest, market: Market, period: ChartPeriod, signal: AbortSignal) {
-  const interval = period === '1D' ? '5m' : period === '1W' ? '1h' : '1d'
-  const params = market === 'SA' ? new URLSearchParams({ market, period })
+  const interval = CHART_INTERVALS[period]
+  const params = market === Market.Saudi ? new URLSearchParams({ market, period })
     : new URLSearchParams({ market, symbol: 'SPY', period, interval })
-  const path = market === 'SA' ? '/v1/market/charts' : `${gatewayPath()}/history`
+  const path = market === Market.Saudi ? '/v1/market/charts' : `${gatewayPath()}/history`
   const data = await request(`${path}?${params}`, { signal })
   if (!isRecord(data) || data.market !== market || data.period !== period ||
-    (market === 'SA' && data.symbol !== 'TASI') ||
-    (market === 'US' && (data.symbol !== 'SPY' || data.feed !== 'iex' || data.interval !== interval))) {
+    (market === Market.Saudi && data.symbol !== 'TASI') ||
+    (market === Market.US && (data.symbol !== 'SPY' || data.feed !== 'iex' || data.interval !== interval))) {
     throw new Error('Invalid market chart response')
   }
-  const points = market === 'SA' ? data.points : data.bars
+  const points = market === Market.Saudi ? data.points : data.bars
   if (!Array.isArray(points)) throw new Error('Invalid market chart points')
   return parseChartPoints(points)
 }
@@ -59,7 +54,7 @@ export async function loadMarketNews(request: AuthenticatedRequest, market: Mark
 
 export async function loadNewsDetails(request: AuthenticatedRequest, id: string, language: Language, signal: AbortSignal): Promise<NewsDetails> {
   const data = await request(`/v1/news/${encodeURIComponent(id)}?${new URLSearchParams({ lang: language })}`, { signal })
-  if (!isRecord(data) || (data.market !== 'SA' && data.market !== 'US')) throw new Error('Invalid news market')
+  if (!isRecord(data) || (data.market !== Market.Saudi && data.market !== Market.US)) throw new Error('Invalid news market')
   const market = data.market
   const article = parseArticle(data, market)
   if (article.id !== id || !Array.isArray(data.content) ||

@@ -1,4 +1,5 @@
-export type Market = 'SA' | 'US'
+export const Market = { Saudi: 'SA', US: 'US' } as const
+export type Market = (typeof Market)[keyof typeof Market]
 export type FeedConnection = 'connecting' | 'connected' | 'reconnecting' | 'unavailable'
 export type FeedMode = 'streaming' | 'snapshot' | 'unsupported'
 export type MarketSession = 'open' | 'closed' | 'extended' | 'unknown'
@@ -7,7 +8,7 @@ export interface Instrument {
   id: string
   symbol: string
   name: string
-  market: 'US'
+  market: typeof Market.US
   currency: 'USD'
   exchange: string
   tradable: boolean

@@ -1,10 +1,7 @@
+import { isRecord, isTimestamp } from '../../../lib/validation'
 import { PRICE_STALE_MS } from '../constants/market.constants'
+import { Market } from '../types/market.types'
 import type { FeedConnection, FeedMode, Instrument, LiveQuote, Observation, SaudiStock } from '../types/market.types'
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-const isTimestamp = (value: unknown): value is string =>
-  typeof value === 'string' && Number.isFinite(Date.parse(value))
 
 function observation(value: unknown, allowZero = false): Observation | undefined {
   if (value == null) return undefined
@@ -18,19 +15,19 @@ function observation(value: unknown, allowZero = false): Observation | undefined
 export function parseInstruments(value: unknown): Instrument[] {
   if (!Array.isArray(value)) throw new Error('Invalid instrument response')
   return value.map((item: unknown) => {
-    if (!isRecord(item) || typeof item.id !== 'string' || !item.id || item.market !== 'US' ||
+    if (!isRecord(item) || typeof item.id !== 'string' || !item.id || item.market !== Market.US ||
       typeof item.symbol !== 'string' || !item.symbol || typeof item.name !== 'string' ||
       item.currency !== 'USD' || typeof item.exchange !== 'string' || !item.exchange || typeof item.tradable !== 'boolean') {
       throw new Error('Invalid instrument identity')
     }
-    return { id: item.id, market: 'US', symbol: item.symbol, name: item.name, currency: 'USD', exchange: item.exchange, tradable: item.tradable }
+    return { id: item.id, market: Market.US, symbol: item.symbol, name: item.name, currency: 'USD', exchange: item.exchange, tradable: item.tradable }
   })
 }
 
 export function parseSaudiStocks(value: unknown): SaudiStock[] {
   if (!Array.isArray(value)) throw new Error('Invalid Saudi stock response')
   return value.map((item: unknown) => {
-    if (!isRecord(item) || item.market !== 'SA' || item.currency !== 'SAR' ||
+    if (!isRecord(item) || item.market !== Market.Saudi || item.currency !== 'SAR' ||
       typeof item.symbol !== 'string' || !item.symbol || typeof item.name !== 'string' ||
       typeof item.nameAr !== 'string' || typeof item.lastPrice !== 'number' ||
       !Number.isFinite(item.lastPrice) || item.lastPrice <= 0 || typeof item.isMock !== 'boolean' ||

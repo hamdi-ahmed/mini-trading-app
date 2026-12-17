@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
+import { useQueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../auth/AuthContext'
+import { AppQueryProvider } from '../../app/AppQueryProvider'
+import { AppButton } from '../../components/shared/AppButton'
 import { ApiError } from '../../lib/api'
 import { LanguageProvider } from '../../locales/LanguageProvider'
 import { MarketPage } from './MarketPage'
@@ -30,9 +33,9 @@ const liveQuote = (value: number) => ({
 })
 
 function renderMarket(request: AuthenticatedRequest, path = '/') {
-  const auth = { status: 'authenticated' as const, session: null, message: null,
+  const auth = { status: 'authenticated' as const, session: null, sessionGeneration: 0, message: null,
     signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: request }
-  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthContext.Provider value={auth}><MarketPage /></AuthContext.Provider></MemoryRouter></LanguageProvider>)
+  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthContext.Provider value={auth}><AppQueryProvider><MarketPage /></AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
 }
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
@@ -161,15 +164,81 @@ describe('market lists', () => {
     expect(chart.queryByText('100')).toBeNull()
   })
 
+  it('reuses fresh chart data when returning to a previously selected period', async () => {
+    const request = vi.fn((path: string) => {
+      if (path.includes('/quotes/batch') || path.includes('/news?')) return Promise.resolve([])
+      const period = path.includes('period=1D') ? '1D' : '1M'
+      return Promise.resolve({ market: 'SA', symbol: 'TASI', period,
+        points: [{ timestamp: '2026-01-02T10:00:00Z', close: period === '1D' ? 200 : 100 }] })
+    })
+    renderMarket(request)
+    const chart = within(screen.getByRole('region', { name: 'Tadawul All Share Index' }))
+    expect(await chart.findByText('100')).toBeTruthy()
+    fireEvent.click(chart.getByRole('button', { name: '1D' }))
+    expect(await chart.findByText('200')).toBeTruthy()
+    fireEvent.click(chart.getByRole('button', { name: '1M' }))
+    expect(await chart.findByText('100')).toBeTruthy()
+    expect(request.mock.calls.filter(([path]) => path.includes('/market/charts') && path.includes('period=1M'))).toHaveLength(1)
+  })
+
+  it('keeps cached market data isolated when the authenticated session changes', async () => {
+    let resolveOld: (value: unknown) => void = () => { throw new Error('Chart request was not started') }
+    const oldRequest = new Promise((resolve) => { resolveOld = resolve })
+    const first = vi.fn((path: string) => path.includes('/market/charts') ? oldRequest : Promise.resolve([]))
+    const second = vi.fn((path: string) => path.includes('/market/charts')
+      ? Promise.resolve({ market: 'SA', symbol: 'TASI', period: '1M',
+        points: [{ timestamp: '2026-01-02T10:00:00Z', close: 200 }] }) : Promise.resolve([]))
+    const auth = { status: 'authenticated' as const, session: null, sessionGeneration: 1, message: null,
+      signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: first }
+    const tree = (value: typeof auth) => <LanguageProvider><MemoryRouter><AuthContext.Provider value={value}>
+      <AppQueryProvider><MarketPage /></AppQueryProvider>
+    </AuthContext.Provider></MemoryRouter></LanguageProvider>
+    const view = render(tree(auth))
+    await waitFor(() => expect(first).toHaveBeenCalledWith(expect.stringContaining('/market/charts'), expect.anything()))
+    view.rerender(tree({ ...auth, sessionGeneration: 2, authorizedRequest: second }))
+    const chart = within(screen.getByRole('region', { name: 'Tadawul All Share Index' }))
+    expect(await chart.findByText('200')).toBeTruthy()
+    await act(async () => resolveOld({ market: 'SA', symbol: 'TASI', period: '1M',
+      points: [{ timestamp: '2026-01-01T10:00:00Z', close: 100 }] }))
+    expect(chart.getByText('200')).toBeTruthy()
+    expect(chart.queryByText('100')).toBeNull()
+  })
+
+  it('shows a refetch failure without hiding previously loaded chart data', async () => {
+    let chartRequests = 0
+    const request = vi.fn((path: string) => {
+      if (!path.includes('/market/charts')) return Promise.resolve([])
+      chartRequests += 1
+      return chartRequests === 1
+        ? Promise.resolve({ market: 'SA', symbol: 'TASI', period: '1M',
+          points: [{ timestamp: '2026-01-02T10:00:00Z', close: 100 }] })
+        : Promise.reject(new Error('Network failed'))
+    })
+    const auth = { status: 'authenticated' as const, session: null, sessionGeneration: 0, message: null,
+      signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: request }
+    function InvalidateChart() {
+      const client = useQueryClient()
+      return <AppButton onClick={() => void client.invalidateQueries({ queryKey: ['market', 'chart'] })}>Refresh chart</AppButton>
+    }
+    render(<LanguageProvider><MemoryRouter><AuthContext.Provider value={auth}><AppQueryProvider>
+      <InvalidateChart /><MarketPage />
+    </AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
+    const chart = within(screen.getByRole('region', { name: 'Tadawul All Share Index' }))
+    expect(await chart.findByText('100')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh chart' }))
+    expect((await chart.findByRole('alert')).textContent).toContain('The market chart is unavailable')
+    expect(chart.getByText('100')).toBeTruthy()
+  })
+
   it('opens localized backend news details and links back to the article market', async () => {
     const request = vi.fn().mockResolvedValue({ id: 'news-1', market: 'US', source: 'Demo',
       title: 'Market story', summary: 'A market summary.', publishedAt: '2026-01-02T10:00:00Z',
       highlight: 'Highlights', content: ['Article body.'] })
-    const auth = { status: 'authenticated' as const, session: null, message: null,
+    const auth = { status: 'authenticated' as const, session: null, sessionGeneration: 0, message: null,
       signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: request }
-    render(<LanguageProvider><MemoryRouter initialEntries={['/news/news-1']}><AuthContext.Provider value={auth}>
+    render(<LanguageProvider><MemoryRouter initialEntries={['/news/news-1']}><AuthContext.Provider value={auth}><AppQueryProvider>
       <Routes><Route path="/news/:id" element={<NewsDetailsPage />} /></Routes>
-    </AuthContext.Provider></MemoryRouter></LanguageProvider>)
+    </AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
     expect(await screen.findByText('Article body.')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to market' }).getAttribute('href')).toBe('/?market=US')
     expect(request).toHaveBeenCalledWith('/v1/news/news-1?lang=en', expect.anything())

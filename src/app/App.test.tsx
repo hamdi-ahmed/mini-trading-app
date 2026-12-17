@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../features/auth/AuthContext'
 import { LanguageProvider } from '../locales/LanguageProvider'
 import App from './App'
+import { AppQueryProvider } from './AppQueryProvider'
 
 afterEach(cleanup)
 
@@ -12,13 +13,14 @@ function renderAuthenticated() {
   const value = {
     status: 'authenticated' as const,
     session: null,
+    sessionGeneration: 0,
     message: null,
     signIn: vi.fn(),
     signOut: vi.fn(),
     retry: vi.fn(),
     authorizedRequest: vi.fn(),
   }
-  return render(<LanguageProvider><MemoryRouter><AuthContext.Provider value={value}><App /></AuthContext.Provider></MemoryRouter></LanguageProvider>)
+  return render(<LanguageProvider><MemoryRouter><AuthContext.Provider value={value}><AppQueryProvider><App /></AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
 }
 
 describe('application navigation', () => {

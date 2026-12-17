@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { AppButton } from '../../../components/shared/AppButton'
 import { useLanguage } from '../../../locales/LanguageContext'
-import type { ChartPoint } from '../services/overview.service'
+import type { ChartPoint } from '../types/chart.types'
 
 type ChartStyle = 'area' | 'line' | 'candle'
 

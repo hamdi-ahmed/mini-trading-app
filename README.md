@@ -55,6 +55,22 @@ production build.
 - Market news and article details use the backend's illustrative demo articles.
   The news is not a live news feed.
 
+## Server-state caching
+
+React Query caches REST responses by market, instrument, period and language as
+appropriate. The cache is scoped to the current authentication session and is
+discarded on sign-out, expiry or a new sign-in; access-token refresh retains it.
+Freshness varies by source: US snapshots are fresh for 5 seconds, Saudi prices
+for 30 seconds, history and news for 1 minute, and instrument and US company
+information for 5 minutes. US snapshots also refresh every 30 seconds while
+observed. Stale data is revalidated on relevant events such as navigation,
+reconnection or an explicit retry; window focus does not trigger a refresh.
+Stale times are not automatic polling intervals.
+
+Streaming is separate from cached snapshots. Previously loaded data may remain
+visible when a refresh fails, accompanied by an error and retry action; cached
+or disconnected prices are not labeled as live.
+
 ## Planned scope
 
 - A backend-persisted stock watchlist.
@@ -101,6 +117,8 @@ The repository includes project-specific Copilot configuration:
 
 - `.github/copilot-instructions.md`: shared development rules.
 - `.github/instructions/frontend.instructions.md`: frontend-specific conventions.
+- `.github/skills/frontend-architecture/SKILL.md`: reusable architecture,
+  localization and server-state guidance.
 - `.github/skills/market-data/SKILL.md`: live-data and watchlist integration guidance.
 - `.github/skills/code-review/SKILL.md`: a repeatable, evidence-led review checklist.
 - `.github/prompts/implement-feature.prompt.md`: a repeatable feature workflow.

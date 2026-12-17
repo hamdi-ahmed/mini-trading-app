@@ -17,6 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
   const [status, setStatus] = useState<AuthStatus>(initial.status)
   const [session, setSession] = useState<AuthSession | null>(initial.session)
+  const [sessionGeneration, setSessionGeneration] = useState(0)
   const [message, setMessage] = useState<'expired' | 'invalidSession' | 'signOutUnconfirmed' | null>(initial.message)
   const [attempt, setAttempt] = useState(0)
   const sessionRef = useRef<AuthSession | null>(initial.session)
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const handleRefreshError = useCallback((error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
       generation.current += 1
+      setSessionGeneration(generation.current)
       save(null)
       setMessage('expired')
     } else {
@@ -68,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     const next = await authService.login(email, password)
     generation.current += 1
+    setSessionGeneration(generation.current)
     refreshRef.current = null
     setMessage(null)
     save(next)
@@ -108,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const current = sessionRef.current
     generation.current += 1
+    setSessionGeneration(generation.current)
     refreshRef.current = null
     const started = generation.current
     setMessage(null)
@@ -127,8 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('loading')
     setAttempt((current) => current + 1)
   }, [])
-  const value = useMemo(() => ({ status, session, message, signIn, signOut, retry, authorizedRequest }),
-    [status, session, message, signIn, signOut, retry, authorizedRequest])
+  const value = useMemo(() => ({ status, session, sessionGeneration, message, signIn, signOut, retry, authorizedRequest }),
+    [status, session, sessionGeneration, message, signIn, signOut, retry, authorizedRequest])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

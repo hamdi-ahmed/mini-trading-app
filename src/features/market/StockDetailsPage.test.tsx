@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../locales/LanguageProvider'
+import { AppQueryProvider } from '../../app/AppQueryProvider'
 import { AuthContext } from '../auth/AuthContext'
 import { StockDetailsPage } from './StockDetailsPage'
 import type { AuthenticatedRequest } from './types/market.types'
@@ -10,11 +11,11 @@ import type { AuthenticatedRequest } from './types/market.types'
 const bar = { timestamp: '2026-01-02T00:00:00Z', open: 100, high: 105, low: 98, close: 101 }
 
 function renderDetails(request: AuthenticatedRequest, path: string) {
-  const auth = { status: 'authenticated' as const, session: null, message: null,
+  const auth = { status: 'authenticated' as const, session: null, sessionGeneration: 0, message: null,
     signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: request }
-  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthContext.Provider value={auth}>
+  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthContext.Provider value={auth}><AppQueryProvider>
     <Routes><Route path="/stocks/:market/:symbol" element={<StockDetailsPage />} /></Routes>
-  </AuthContext.Provider></MemoryRouter></LanguageProvider>)
+  </AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
 }
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
