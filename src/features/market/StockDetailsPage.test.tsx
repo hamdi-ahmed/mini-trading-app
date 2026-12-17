@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { LanguageProvider } from '../../locales/LanguageProvider'
+import { AuthContext } from '../auth/AuthContext'
+import { StockDetailsPage } from './StockDetailsPage'
+import type { AuthenticatedRequest } from './types/market.types'
+
+const bar = { timestamp: '2026-01-02T00:00:00Z', open: 100, high: 105, low: 98, close: 101 }
+
+function renderDetails(request: AuthenticatedRequest, path: string) {
+  const auth = { status: 'authenticated' as const, session: null, message: null,
+    signIn: vi.fn(), signOut: vi.fn(), retry: vi.fn(), authorizedRequest: request }
+  return render(<LanguageProvider><MemoryRouter initialEntries={[path]}><AuthContext.Provider value={auth}>
+    <Routes><Route path="/stocks/:market/:symbol" element={<StockDetailsPage />} /></Routes>
+  </AuthContext.Provider></MemoryRouter></LanguageProvider>)
+}
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+describe('stock details', () => {
+  it('shows Saudi demo details and switches between chart styles without fabricating candles', async () => {
+    const request = vi.fn((path: string) => {
+      if (path.includes('/history')) return Promise.resolve({ symbol: '2222', market: 'SA', period: '1M', interval: '1d', isMock: true, bars: [bar] })
+      if (path.includes('/trades')) return Promise.resolve({ symbol: '2222', market: 'SA', isMock: true, trades: [] })
+      return Promise.resolve({ symbol: '2222', market: 'SA', currency: 'SAR', isMock: true, name: 'Aramco', lastPrice: 27 })
+    })
+    renderDetails(request, '/stocks/SA/2222')
+    expect(await screen.findByRole('heading', { name: 'Aramco' })).toBeTruthy()
+    expect(screen.getByText('Illustrative historical data from the backend, not real market history.')).toBeTruthy()
+    const chart = within(screen.getByRole('region', { name: 'Price history' }))
+    const candle = await chart.findByRole('button', { name: 'Candles' })
+    fireEvent.click(candle)
+    expect(candle.getAttribute('aria-pressed')).toBe('true')
+    expect(chart.getByRole('img').querySelector('rect')).toBeTruthy()
+    fireEvent.click(chart.getByRole('button', { name: 'Line' }))
+    expect(chart.getByRole('img').querySelector('rect')).toBeNull()
+  })
+
+  it('keeps IEX data separate and disables candles when only close data is available', async () => {
+    const request = vi.fn((path: string) => {
+      if (path.includes('/instruments/resolve')) return Promise.resolve([{ id: 'alpaca:AAPL', market: 'US', symbol: 'AAPL',
+        name: 'Apple', currency: 'USD', exchange: 'NASDAQ', tradable: true }])
+      if (path.includes('/snapshots')) return Promise.resolve([{ instrumentId: 'alpaca:AAPL', provider: 'alpaca', feed: 'iex',
+        session: 'closed', receivedAt: '2026-01-02T00:00:00Z', price: { value: 100, asOf: '2026-01-02T00:00:00Z', sequence: 1 } }])
+      if (path.includes('/stream-sessions')) return Promise.reject(new Error('Unavailable'))
+      if (path.includes('/history')) return Promise.resolve({ symbol: 'AAPL', market: 'US', feed: 'iex', period: '1M', interval: '1d',
+        bars: [{ timestamp: bar.timestamp, close: bar.close }] })
+      if (path.includes('/trades')) return Promise.resolve({ symbol: 'AAPL', market: 'US', feed: 'iex', trades: [] })
+      return Promise.reject(new Error('FMP unavailable'))
+    })
+    renderDetails(request, '/stocks/US/AAPL')
+    expect(await screen.findByText('$100.00')).toBeTruthy()
+    expect(await screen.findByText('Company information is unavailable.')).toBeTruthy()
+    const chart = within(screen.getByRole('region', { name: 'Price history' }))
+    expect((await chart.findByRole('button', { name: 'Candles' })).hasAttribute('disabled')).toBe(true)
+    expect(request).not.toHaveBeenCalledWith(expect.stringContaining('/v1/market/stocks/AAPL'), expect.anything())
+  })
+
+  it('rejects malformed market and symbol routes without sending requests', () => {
+    const request = vi.fn()
+    renderDetails(request, '/stocks/US/2222')
+    expect(screen.getByText('Invalid stock or market.')).toBeTruthy()
+    expect(request).not.toHaveBeenCalled()
+  })
+})
