@@ -1,10 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { Language, TranslationKey } from './translations'
+import type { Language, Translator } from './types'
 
 export interface LanguageContextValue {
   language: Language
   toggleLanguage: () => void
-  t: (key: TranslationKey) => string
+  t: Translator
 }
 
 export const LanguageContext = createContext<LanguageContextValue | null>(null)

@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@import './theme.css';
+@import './base.css';
+@import './layout/app-shell.css';
+@import './shared/components.css';
+@import './shared/fullscreen-panel.css';
+@import './shared/marquee.css';
+@import './features/auth/auth.css';
+@import './features/market/dashboard.css';
+@import './features/market/charts.css';
+@import './features/market/navigation.css';
+@import './features/market/heatmap.css';
+@import './features/market/catalog.css';
+@import './features/market/funds.css';
+@import './features/market/trading-bots.css';
+@import './features/market/news.css';
+@import './features/market/stock-details.css';

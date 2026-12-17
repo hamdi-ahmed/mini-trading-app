@@ -11,3 +11,5 @@
 - Run the smallest relevant tests, lint and build checks for each change. Document
   setup and behavioral decisions when they change.
 - Work in small, independently reviewable commits and pause for review between steps.
+- Follow the `frontend-architecture`, `market-data` and `code-review` skills when
+  their respective tasks apply, along with the frontend-specific instructions.

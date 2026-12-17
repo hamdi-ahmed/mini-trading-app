@@ -1,4 +1,5 @@
-import { Star } from 'lucide-react'
+import { AppIcon } from '../../components/shared/AppIcon'
+import { EmptyState } from '../../components/shared/EmptyState'
 import { useLanguage } from '../../locales/LanguageContext'
 
 export function WatchlistPage() {
@@ -6,15 +7,21 @@ export function WatchlistPage() {
   return (
     <div className="page-content">
       <header>
-        <p className="eyebrow">{t('yourMarket')}</p>
-        <h1 className="page-title">{t('watchlist')}</h1>
-        <p className="page-description">{t('watchlistDescription')}</p>
+        <p className="eyebrow">{t('stocks.yourMarket')}</p>
+        <h1 className="page-title">{t('shared.watchlist')}</h1>
+        <p className="page-description">{t('watchlist.description')}</p>
       </header>
-      <section aria-labelledby="watchlist-status" className="empty-card">
-        <span className="card-icon"><Star aria-hidden="true" size={24} /></span>
-        <h2 id="watchlist-status">{t('watchlistComingSoon')}</h2>
-        <p>{t('watchlistPending')}</p>
-      </section>
+      <EmptyState
+        className="empty-card"
+        titleId="watchlist-status"
+        title={t('watchlist.comingSoon')}
+        description={t('watchlist.pending')}
+        icon={
+          <span className="card-icon">
+            <AppIcon name="star" size={24} />
+          </span>
+        }
+      />
     </div>
   )
 }
