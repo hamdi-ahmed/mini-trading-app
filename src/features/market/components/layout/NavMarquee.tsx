@@ -6,7 +6,6 @@ import { useLanguage } from '@/locales/LanguageContext'
 import type { SectorObservation } from '../../types/dashboard.types'
 import { sectorPerformance } from '../../utils/dashboard.utils'
 import { getLocale } from '../../utils/format.utils'
-import './market-layout.css'
 
 export function NavMarquee({ rows }: { rows: SectorObservation[] }) {
   const { t, language } = useLanguage()

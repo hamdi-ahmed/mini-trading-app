@@ -91,6 +91,7 @@ describe('market dashboard', () => {
     ])
     renderMarket(request)
     const stocks = within(await screen.findByRole('region', { name: 'Market heatmap' }))
+    expect(screen.getByRole('region', { name: 'Sector performance' })).toBeTruthy()
     expect(await stocks.findByText('Saudi Aramco')).toBeTruthy()
     expect(stocks.getByText('Illustrative')).toBeTruthy()
     expect(stocks.getByRole('link', { name: /2222/ }).getAttribute('href')).toBe('/stocks/SA/2222')
@@ -111,6 +112,11 @@ describe('market dashboard', () => {
     const view = renderMarket(request, '/?market=US')
     const heatmap = within(await screen.findByRole('region', { name: 'Market heatmap' }))
     expect(await heatmap.findByText('$100.50')).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Sector performance' })).toBeNull()
+    expect(request).not.toHaveBeenCalledWith(
+      expect.stringContaining('/fundamentals'),
+      expect.anything(),
+    )
     await waitFor(() => expect(FakeSocket.current).toBeDefined())
     act(() => {
       FakeSocket.current.onopen?.()

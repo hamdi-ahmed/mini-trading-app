@@ -69,6 +69,9 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   not every stock on either exchange. Sector changes are equal-weight averages of
   classified displayed stocks, not exchange sector indices. Missing metrics are
   explicitly unavailable, never zero-filled.
+- Sector performance is shown only in Saudi. The international market chart fills
+  the analysis row and does not request company fundamentals for sector classification.
+  Mutual-fund history appears above the fund overview.
 - Like Ejada's navigation bar, the sector marquee remains visible across authenticated
   pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
   rather than opening another live subscription. It pauses on hover/focus, supports
@@ -143,7 +146,7 @@ endpoints do not enforce real MFA; this app does not present them as security fe
 - `src/features`: market and watchlist feature code.
 - `src/locales`: English/Arabic domain dictionaries, typed translation utilities and language state.
 - `tests`: all component, service and utility tests, mirroring source ownership.
-- `src/index.css`: shared theme tokens and styles.
+- `src/style`: all styles, organized by theme, base rules, app layout, shared UI and feature.
 
 Shared `AppButton`, `AppTable` and `EmptyState` components provide consistent
 application UI. The button and table use locally generated shadcn/ui primitives;
@@ -173,7 +176,8 @@ src/features/market/
 Route entries belong in `pages`; composition, tabs and the navigation marquee live
 in `components/layout`. Source-specific price presentations live under `saudi` and
 `international`, while charts, heatmaps and discovery reuse `components/shared`.
-Funds, bots and news own their presentation components and scoped styles. Data
+Funds, bots and news own their presentation components; their scoped styles live
+in the corresponding modules under `src/style/features/market`. Data
 access stays in services/hooks; presentation does not duplicate network logic.
 Add route patterns in `src/constants/routes.ts` and register pages in
 `src/app/routes.tsx`. Use `routePaths` for parameterized links instead of scattering
@@ -183,6 +187,37 @@ Unavailable navigation actions are disabled until their features are in scope.
 presentation. News requests live in a dedicated news service rather than chart
 services. Logos use LogoKit when an optional public `VITE_LOGOKIT_API_KEY` is configured,
 otherwise public FMP image URLs; initials remain visible when an image is unavailable.
+
+### Styling
+
+```text
+src/style/
+  index.css
+  theme.css
+  base.css
+  layout/app-shell.css
+  shared/
+    components.css
+    fullscreen-panel.css
+  features/
+    auth/auth.css
+    market/
+      dashboard.css
+      charts.css
+      navigation.css
+      heatmap.css
+      catalog.css
+      funds.css
+      trading-bots.css
+      news.css
+      stock-details.css
+```
+
+The application imports only `src/style/index.css`. It loads Tailwind, theme/base
+rules, layout/shared styles and then feature styles in a predictable order. Add
+new CSS to its owning module and register new modules in that entry point rather
+than importing styles from individual components. Keep responsive and RTL rules
+with their owning module. The shadcn configuration points at the same entry file.
 
 ### Localization and tests
 

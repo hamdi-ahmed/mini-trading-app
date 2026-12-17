@@ -1,3 +1,78 @@
+.detail-page {
+  display: grid;
+  gap: 20px;
+}
+.detail-page > .text-link {
+  justify-self: start;
+  font-size: 13px;
+}
+.detail-card {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.detail-card h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.detail-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.detail-subtitle,
+.detail-text {
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.detail-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 20px;
+}
+.detail-quote strong {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+}
+.detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.detail-metrics dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.detail-metrics dd {
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .stock-details-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -15,21 +90,27 @@
 .stock-details-hero {
   grid-area: hero;
 }
+
 .stock-details-chart {
   grid-area: chart;
 }
+
 .stock-details-snapshot {
   grid-area: snapshot;
 }
+
 .stock-details-company {
   grid-area: company;
 }
+
 .stock-details-fundamentals {
   grid-area: fundamentals;
 }
+
 .stock-details-trades {
   grid-area: trades;
 }
+
 .stock-details-news {
   grid-area: news;
 }
@@ -98,6 +179,7 @@
 .stock-details-action--buy {
   color: var(--positive);
 }
+
 .stock-details-action--sell {
   color: var(--negative);
 }
@@ -160,6 +242,7 @@
 .stock-details-metrics--snapshot > div:first-child dd {
   color: var(--positive);
 }
+
 .stock-details-metrics--snapshot > div:last-child dd {
   color: var(--negative);
 }

@@ -10,7 +10,6 @@ import { NewsMarket } from '../../types/news.types'
 import { useBotsCatalog, useFundsCatalog } from '../../hooks/useCatalogQueries'
 import { catalogText } from '../../utils/catalog.localization'
 import type { MarketCatalogKind } from '../../types/catalog.types'
-import './catalog.css'
 
 export interface MarketCatalogProps {
   kind: MarketCatalogKind

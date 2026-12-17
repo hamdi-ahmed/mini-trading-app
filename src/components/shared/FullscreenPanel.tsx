@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { useLanguage } from '../../locales/LanguageContext'
 import { AppButton } from './AppButton'
 import { AppIcon } from './AppIcon'
-import './fullscreen-panel.css'
 
 interface FullscreenPanelProps {
   title: string

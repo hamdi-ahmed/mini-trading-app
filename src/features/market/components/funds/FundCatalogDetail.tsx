@@ -132,45 +132,6 @@ export function FundCatalogDetail({ symbol, language }: FundCatalogDetailProps) 
             </dl>
             <div className="market-catalog__fund-layout">
               <div className="market-catalog__fund-primary">
-                <section className="market-catalog__profile-section">
-                  <h3>{t('fundDetails')}</h3>
-                  {!profile && <p className="market-catalog__partial">{t('fundProfilePartial')}</p>}
-                  <dl className="market-catalog__stats">
-                    {stat(t('asOf'), formatCatalogDate(fund.navAsOf, language))}
-                    {stat(t('fundSector'), fund.sector)}
-                    {stat(t('fundIndustry'), fund.industry)}
-                    {stat(t('category'), catalogValue(language, profile?.category))}
-                    {stat(t('risk'), catalogValue(language, profile?.riskLevel))}
-                    {stat(t('dividends'), catalogValue(language, profile?.dividendFrequency))}
-                    {stat(t('evaluation'), catalogValue(language, profile?.evaluationFrequency))}
-                    {profile?.inceptionDate &&
-                      stat(t('inception'), formatCatalogDate(profile.inceptionDate, language))}
-                    {profile?.minimumSubscription != null &&
-                      stat(t('minSubscription'), currency(profile.minimumSubscription))}
-                    {profile?.minimumAdditionalSubscription != null &&
-                      stat(
-                        t('minAdditionalSubscription'),
-                        currency(profile.minimumAdditionalSubscription),
-                      )}
-                    {profile?.minimumRedemption != null &&
-                      stat(t('minRedemption'), currency(profile.minimumRedemption))}
-                    {profile?.minimumLevelFundAmount != null &&
-                      stat(t('minimumFundAmount'), currency(profile.minimumLevelFundAmount))}
-                    {profile?.subscriptionFeePercent != null &&
-                      stat(t('subscriptionFee'), percent(profile.subscriptionFeePercent))}
-                    {profile?.redemptionFeePercent != null &&
-                      stat(t('redemptionFee'), percent(profile.redemptionFeePercent))}
-                    {profile?.inceptionPrice != null &&
-                      stat(t('inceptionPrice'), currency(profile.inceptionPrice))}
-                    {profile?.changeSinceInceptionPercent != null &&
-                      stat(t('inceptionChange'), percent(profile.changeSinceInceptionPercent))}
-                    {profile?.lastPricingDate &&
-                      stat(
-                        t('lastPricingDate'),
-                        formatCatalogDate(profile.lastPricingDate, language),
-                      )}
-                  </dl>
-                </section>
                 <section
                   aria-labelledby="market-catalog-fund-history"
                   className="market-catalog__chart-section"
@@ -225,6 +186,45 @@ export function FundCatalogDetail({ symbol, language }: FundCatalogDetailProps) 
                       </>
                     )}
                   </ResourceState>
+                </section>
+                <section className="market-catalog__profile-section">
+                  <h3>{t('fundDetails')}</h3>
+                  {!profile && <p className="market-catalog__partial">{t('fundProfilePartial')}</p>}
+                  <dl className="market-catalog__stats">
+                    {stat(t('asOf'), formatCatalogDate(fund.navAsOf, language))}
+                    {stat(t('fundSector'), fund.sector)}
+                    {stat(t('fundIndustry'), fund.industry)}
+                    {stat(t('category'), catalogValue(language, profile?.category))}
+                    {stat(t('risk'), catalogValue(language, profile?.riskLevel))}
+                    {stat(t('dividends'), catalogValue(language, profile?.dividendFrequency))}
+                    {stat(t('evaluation'), catalogValue(language, profile?.evaluationFrequency))}
+                    {profile?.inceptionDate &&
+                      stat(t('inception'), formatCatalogDate(profile.inceptionDate, language))}
+                    {profile?.minimumSubscription != null &&
+                      stat(t('minSubscription'), currency(profile.minimumSubscription))}
+                    {profile?.minimumAdditionalSubscription != null &&
+                      stat(
+                        t('minAdditionalSubscription'),
+                        currency(profile.minimumAdditionalSubscription),
+                      )}
+                    {profile?.minimumRedemption != null &&
+                      stat(t('minRedemption'), currency(profile.minimumRedemption))}
+                    {profile?.minimumLevelFundAmount != null &&
+                      stat(t('minimumFundAmount'), currency(profile.minimumLevelFundAmount))}
+                    {profile?.subscriptionFeePercent != null &&
+                      stat(t('subscriptionFee'), percent(profile.subscriptionFeePercent))}
+                    {profile?.redemptionFeePercent != null &&
+                      stat(t('redemptionFee'), percent(profile.redemptionFeePercent))}
+                    {profile?.inceptionPrice != null &&
+                      stat(t('inceptionPrice'), currency(profile.inceptionPrice))}
+                    {profile?.changeSinceInceptionPercent != null &&
+                      stat(t('inceptionChange'), percent(profile.changeSinceInceptionPercent))}
+                    {profile?.lastPricingDate &&
+                      stat(
+                        t('lastPricingDate'),
+                        formatCatalogDate(profile.lastPricingDate, language),
+                      )}
+                  </dl>
                 </section>
               </div>
               <aside className="market-catalog__fund-aside">

@@ -14,7 +14,6 @@ import { MarketNewsFeed } from '@/features/market/components/news/MarketNewsFeed
 import { useStockDetails } from '@/features/market/hooks/useStockDetails'
 import { ChartPeriod } from '@/features/market/types/chart.types'
 import { Market } from '@/features/market/types/market.types'
-import '../components/shared/stock-details.css'
 
 function StockDetails({ market, symbol }: { market: Market; symbol: string }) {
   const { t } = useLanguage()

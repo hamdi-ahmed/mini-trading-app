@@ -1,0 +1,38 @@
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+}
+
+:root {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  color: #18212b;
+  background: #f5f7fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --background: #f5f7fa;
+  --card: #fff;
+  --foreground: #18212b;
+  --muted-foreground: #59697a;
+  --primary: #2358e8;
+  --primary-foreground: #fff;
+  --secondary: #edf2ff;
+  --muted: #eff2f5;
+  --accent: #edf2ff;
+  --destructive: #a31515;
+  --border: #d7dfe8;
+  --positive: #087c56;
+  --negative: #b42335;
+}

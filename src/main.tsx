@@ -5,7 +5,7 @@ import App from './app/App'
 import { AppQueryProvider } from './app/AppQueryProvider'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { LanguageProvider } from './locales/LanguageProvider'
-import './index.css'
+import './style/index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

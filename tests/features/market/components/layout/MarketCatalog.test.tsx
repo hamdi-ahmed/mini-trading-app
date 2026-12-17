@@ -93,6 +93,9 @@ describe('MarketCatalog', () => {
       'true',
     )
     expect(screen.getAllByText(/Illustrative fund NAV/)).toHaveLength(2)
+    const chart = screen.getByRole('heading', { name: 'Historical NAV' })
+    const overview = screen.getByRole('heading', { name: 'Fund overview' })
+    expect(chart.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('filters funds by search and switches the inline detail when a fund is selected', () => {
