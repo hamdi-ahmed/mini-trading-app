@@ -1,8 +1,20 @@
 # Mini Trading App
 
-A planned React and TypeScript market dashboard using the existing capital-market
-backend. The first commit establishes the repository and AI workflow; the application
-has not yet been scaffolded and cannot be run yet.
+A React and TypeScript market dashboard being built in small, reviewable steps.
+The current foundation includes navigation and an Ejada-inspired responsive shell;
+market data and backend integration are not connected yet.
+
+## Run locally
+
+Requirements: Node.js 22.22+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. Run `npm run lint` to check the code and
+`npm run build` to type-check and create a production build.
 
 ## Planned scope
 
@@ -17,10 +29,17 @@ bot controls are outside the planned scope.
 
 ## Configuration
 
-After the application is scaffolded, copy `.env.example` to `.env.local` and adjust
-the local backend address if needed. Do not commit `.env.local` or provider
-credentials. Provider credentials belong on the backend, not in browser code.
-Application and backend run instructions will be added with their implementation.
+Backend integration is not active yet. When it is added, copy `.env.example` to
+`.env.local` and adjust the backend address if needed. Do not commit `.env.local` or
+provider credentials. Provider credentials belong on the backend, not in browser code.
+Backend run instructions will be added with the integration.
+
+## Structure
+
+- `src/app`: application routes.
+- `src/components`: reusable layout and UI.
+- `src/features`: market and watchlist feature code.
+- `src/index.css`: shared theme tokens and styles.
 
 ## AI workflow
 
