@@ -1,0 +1,61 @@
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 7px;
+}
+.heatmap-tile {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 132px;
+  gap: 5px;
+  padding: 14px 10px;
+  border-radius: 10px;
+  color: var(--foreground);
+  background: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  text-align: center;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.heatmap-tile:hover {
+  transform: translateY(-2px);
+  border-color: currentColor;
+}
+.heatmap-positive {
+  color: #07553c;
+  background: color-mix(in srgb, #00a66c calc(14% + var(--heat-intensity) * 55%), white);
+}
+.heatmap-negative {
+  color: #811322;
+  background: color-mix(in srgb, #e34158 calc(14% + var(--heat-intensity) * 50%), white);
+}
+.heatmap-tile strong {
+  font-size: 18px;
+  font-weight: 750;
+}
+.heatmap-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+}
+.heatmap-tile bdi {
+  font-size: 12px;
+}
+.heatmap-tile .heatmap-change {
+  font-size: 16px;
+  font-weight: 750;
+}
+@media (max-width: 420px) {
+  .heatmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fullscreen-panel .heatmap-filter {
+  width: min(100%, 340px);
+  margin-block: 18px;
+}

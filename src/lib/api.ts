@@ -1,3 +1,5 @@
+import { BASE_URL } from '@/constants/AppEnvironments'
+
 export class ApiError extends Error {
   readonly status?: number
 
@@ -8,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-const configuredBase = import.meta.env.VITE_BASE_URL || '/api'
+const configuredBase = BASE_URL
 
 function apiUrl(path: string) {
   if (!/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(configuredBase)) {
@@ -39,7 +41,13 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
   } catch {
     throw new ApiError('Backend returned invalid JSON', response.status)
   }
-  if (!body || typeof body !== 'object' || !('success' in body) || body.success !== true || !('data' in body)) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    !('success' in body) ||
+    body.success !== true ||
+    !('data' in body)
+  ) {
     throw new ApiError('Backend returned an invalid response', response.status)
   }
   return body.data

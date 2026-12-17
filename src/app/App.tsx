@@ -1,22 +1,19 @@
-import { Route, Routes } from 'react-router'
-import { AppLayout } from '../components/layout/AppLayout'
-import { LoginPage } from '../features/auth/components/LoginPage'
-import { RequireAuth } from '../features/auth/components/RequireAuth'
-import { MarketPage } from '../features/market/MarketPage'
-import { WatchlistPage } from '../features/watchlist/WatchlistPage'
-import { NotFoundPage } from './NotFoundPage'
+import { useLayoutEffect } from 'react'
+import { useLocation, useRoutes } from 'react-router'
+import { appRoutes } from './routes'
 
 export default function App() {
-  return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
-          <Route index element={<MarketPage />} />
-          <Route path="watchlist" element={<WatchlistPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Route>
-    </Routes>
-  )
+  const { key, hash } = useLocation()
+  const element = useRoutes(appRoutes)
+
+  useLayoutEffect(() => {
+    const previousScrollRestoration = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    return () => {
+      window.history.scrollRestoration = previousScrollRestoration
+    }
+  }, [key, hash])
+
+  return element
 }
