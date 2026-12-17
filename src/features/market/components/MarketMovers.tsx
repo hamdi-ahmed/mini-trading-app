@@ -1,0 +1,37 @@
+import { Link } from 'react-router'
+import { EmptyState } from '../../../components/shared/EmptyState'
+import { useLanguage } from '../../../locales/LanguageContext'
+import type { Market, MarketListRow } from '../types/market.types'
+
+export function MarketMovers({ market, rows }: { market: Market; rows: MarketListRow[] }) {
+  const { t, language } = useLanguage()
+  const number = new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 })
+  const currency = new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', {
+    style: 'currency', currency: market === 'SA' ? 'SAR' : 'USD', maximumFractionDigits: 2,
+  })
+  const movers = rows.filter((row): row is MarketListRow & { changePercent: number } => row.changePercent !== undefined)
+  const groups = [
+    { title: t('topGainers'), rows: movers.filter((row) => row.changePercent > 0).sort((a, b) => b.changePercent - a.changePercent) },
+    { title: t('topLosers'), rows: movers.filter((row) => row.changePercent < 0).sort((a, b) => a.changePercent - b.changePercent) },
+  ]
+  return (
+    <section className="movers-section" aria-labelledby="market-movers-title">
+      <div className="overview-section-header"><div><h2 id="market-movers-title">{t('marketMovers')}</h2><p>{t('moversDescription')}</p></div></div>
+      <div className="movers-grid">{groups.map((group) => (
+        <section className="movers-card" key={group.title}>
+          <h3>{group.title}</h3>
+          {group.rows.length === 0 ? <EmptyState className="movers-empty" title={t('noMovers')} /> :
+            <ol>{group.rows.slice(0, 5).map((row, index) => (
+              <li key={row.symbol}><Link to={`/stocks/${market}/${encodeURIComponent(row.symbol)}`}>
+                <span className="mover-rank">{index + 1}</span><span className="mover-avatar">{row.symbol.slice(0, 2)}</span>
+                <span className="mover-name"><strong>{row.name}</strong><small>{row.symbol} · {row.status}</small></span>
+                <span className="mover-value"><bdi>{row.price !== undefined ? currency.format(row.price) : '—'}</bdi>
+                  <span className={row.changePercent > 0 ? 'mover-positive' : 'mover-negative'} dir="ltr">
+                    {row.changePercent > 0 ? '+' : ''}{number.format(row.changePercent)}%</span></span>
+              </Link></li>
+            ))}</ol>}
+        </section>
+      ))}</div>
+    </section>
+  )
+}

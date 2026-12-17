@@ -33,10 +33,12 @@ export function parseSaudiStocks(value: unknown): SaudiStock[] {
     if (!isRecord(item) || item.market !== 'SA' || item.currency !== 'SAR' ||
       typeof item.symbol !== 'string' || !item.symbol || typeof item.name !== 'string' ||
       typeof item.nameAr !== 'string' || typeof item.lastPrice !== 'number' ||
-      !Number.isFinite(item.lastPrice) || item.lastPrice <= 0 || typeof item.isMock !== 'boolean') {
+      !Number.isFinite(item.lastPrice) || item.lastPrice <= 0 || typeof item.isMock !== 'boolean' ||
+      (item.changePercent !== undefined && (typeof item.changePercent !== 'number' || !Number.isFinite(item.changePercent)))) {
       throw new Error('Invalid Saudi stock')
     }
-    return { symbol: item.symbol, name: item.name, nameAr: item.nameAr, price: item.lastPrice, isMock: item.isMock }
+    return { symbol: item.symbol, name: item.name, nameAr: item.nameAr, price: item.lastPrice, isMock: item.isMock,
+      changePercent: item.changePercent }
   })
 }
 
