@@ -1,15 +1,29 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext } from '../features/auth/AuthContext'
 import { LanguageProvider } from '../locales/LanguageProvider'
 import App from './App'
 
 afterEach(cleanup)
 
+function renderAuthenticated() {
+  const value = {
+    status: 'authenticated' as const,
+    session: null,
+    message: null,
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+    retry: vi.fn(),
+    authorizedRequest: vi.fn(),
+  }
+  return render(<LanguageProvider><MemoryRouter><AuthContext.Provider value={value}><App /></AuthContext.Provider></MemoryRouter></LanguageProvider>)
+}
+
 describe('application navigation', () => {
   it('switches language and preserves RTL while navigating to the watchlist', async () => {
-    render(<LanguageProvider><MemoryRouter><App /></MemoryRouter></LanguageProvider>)
+    renderAuthenticated()
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to Arabic' }))
     await waitFor(() => expect(document.documentElement.dir).toBe('rtl'))
@@ -22,7 +36,7 @@ describe('application navigation', () => {
   })
 
   it('closes the mobile menu on navigation and keeps unavailable actions disabled', () => {
-    render(<LanguageProvider><MemoryRouter><App /></MemoryRouter></LanguageProvider>)
+    renderAuthenticated()
 
     const menu = screen.getByRole('button', { name: 'Navigation menu' })
     fireEvent.click(menu)
