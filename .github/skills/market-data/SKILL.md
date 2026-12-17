@@ -21,3 +21,7 @@ description: Integrate or review stock prices, charts, watchlists, and market da
    and never label cached, disconnected, stale or closed-session observations as live.
 8. Reuse shared market and chart-period values, typed contracts, formatting utilities,
    components and hooks. Localize labels and dates in English and Arabic, including RTL.
+9. All authenticated users may access the configured IEX feed without an app subscription.
+   Keep authentication, provider permission checks and truthful feed/session labels.
+10. Do not claim full-exchange coverage from curated symbols. Label demo turnover
+    and VWAP-derived IEX value appropriately; do not generate missing prices or candles.
