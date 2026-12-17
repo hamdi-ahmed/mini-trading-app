@@ -72,6 +72,10 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 - Sector performance is shown only in Saudi. The international market chart fills
   the analysis row and does not request company fundamentals for sector classification.
   Mutual-fund history appears above the fund overview.
+- On desktop, the Saudi chart and sector panel share the same height; the sector list
+  scrolls within the available space. On smaller screens they stack at natural heights.
+  The navigation menu toggle appears only on mobile/tablet layouts, not beside the
+  desktop navigation.
 - Like Ejada's navigation bar, the sector marquee remains visible across authenticated
   pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
   rather than opening another live subscription. It pauses on hover/focus, supports
@@ -84,6 +88,10 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 - Scrollbar tracks are hidden throughout the UI without disabling page, panel,
   touch or keyboard scrolling. Anchors and programmatic scrolling are smooth,
   except when the user requests reduced motion. Wheel/touch gestures remain native.
+- Enabled clickable controls use a pointer cursor; disabled controls retain their
+  unavailable state. Navigation starts at the top immediately, including market
+  switches and browser back/forward. In-page hash links retain their normal behavior,
+  and chart controls do not reset page scrolling.
 - Saudi turnover is illustrative. US traded value is IEX daily volume multiplied
   by its daily VWAP where available, not consolidated exchange turnover.
 - Mutual funds provide backend NAV, fund profiles, documents and historical NAV.

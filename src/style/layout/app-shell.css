@@ -127,7 +127,7 @@
   font-size: 13px;
   text-align: start;
 }
-.mobile-menu-toggle,
+.app-header .mobile-menu-toggle,
 .mobile-navigation {
   display: none;
 }
@@ -241,7 +241,7 @@
   .desktop-navigation {
     display: none;
   }
-  .mobile-menu-toggle {
+  .app-header .mobile-menu-toggle {
     display: grid;
   }
   .mobile-navigation {
@@ -322,7 +322,7 @@
     width: 34px;
     height: 34px;
   }
-  .profile-button {
+  .app-header .profile-button {
     display: none;
   }
   .app-header .search-placeholder {
