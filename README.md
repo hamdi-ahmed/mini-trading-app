@@ -15,6 +15,7 @@ Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
    cp .env.example .env.local
    npm run dev
    ```
+   login: email:john.doe@example.com password: Password123!
 
 2. Open the URL printed by Vite and sign in with an account on the deployed
    [demo backend](https://capital-market-be.fly.dev). The proxy targets that backend
