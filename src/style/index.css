@@ -4,6 +4,7 @@
 @import './layout/app-shell.css';
 @import './shared/components.css';
 @import './shared/fullscreen-panel.css';
+@import './shared/marquee.css';
 @import './features/auth/auth.css';
 @import './features/market/dashboard.css';
 @import './features/market/charts.css';

@@ -9,28 +9,9 @@
   color: var(--muted-foreground);
 }
 .nav-marquee {
-  display: flex;
-  min-width: 0;
-  overflow: hidden;
   border-block: 1px solid var(--border);
   background: var(--card);
   color: var(--foreground);
-}
-.nav-marquee-viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-.nav-marquee-track,
-.nav-marquee-group {
-  display: flex;
-  width: max-content;
-}
-.nav-marquee-track {
-  animation: sector-marquee 55s linear infinite;
-}
-.nav-marquee-group {
-  flex-shrink: 0;
 }
 .nav-marquee-item {
   display: flex;
@@ -48,35 +29,4 @@
   align-items: center;
   gap: 4px;
   font-variant-numeric: tabular-nums;
-}
-.nav-marquee-toggle {
-  flex-shrink: 0;
-  border-inline-start: 1px solid var(--border);
-  border-radius: 0;
-}
-.nav-marquee:hover .nav-marquee-track,
-.nav-marquee:focus-within .nav-marquee-track,
-.nav-marquee.is-paused .nav-marquee-track {
-  animation-play-state: paused;
-}
-[dir='rtl'] .nav-marquee-track {
-  animation-name: sector-marquee-rtl;
-}
-@keyframes sector-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes sector-marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-marquee-track {
-    animation: none;
-  }
-  .nav-marquee-viewport {
-    overflow-x: auto;
-  }
 }

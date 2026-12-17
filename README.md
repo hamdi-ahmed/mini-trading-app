@@ -76,6 +76,14 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
   rather than opening another live subscription. It pauses on hover/focus, supports
   a pause control, respects reduced motion and mirrors its motion for RTL.
+- Saudi and international stock-price bars reuse the navigation's shared auto-marquee.
+  Their scrolling speed stays consistent as the content changes. Hover, keyboard
+  focus and a labeled pause control stop movement; reduced-motion users get a
+  manually scrollable bar without animation. Duplicate content is hidden from
+  assistive technology and keyboard navigation.
+- Scrollbar tracks are hidden throughout the UI without disabling page, panel,
+  touch or keyboard scrolling. Anchors and programmatic scrolling are smooth,
+  except when the user requests reduced motion. Wheel/touch gestures remain native.
 - Saudi turnover is illustrative. US traded value is IEX daily volume multiplied
   by its daily VWAP where available, not consolidated exchange turnover.
 - Mutual funds provide backend NAV, fund profiles, documents and historical NAV.
@@ -199,6 +207,7 @@ src/style/
   shared/
     components.css
     fullscreen-panel.css
+    marquee.css
   features/
     auth/auth.css
     market/

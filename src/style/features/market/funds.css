@@ -107,7 +107,6 @@
   overflow-x: auto;
   padding: 1px 1px 7px;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
 }
 
 .market-catalog__fund-card {
