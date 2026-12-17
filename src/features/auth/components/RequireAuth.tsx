@@ -12,15 +12,15 @@ export function RequireAuth() {
   if (status === 'loading')
     return (
       <main className="session-state" role="status">
-        {t('sessionLoading')}
+        {t('auth.sessionLoading')}
       </main>
     )
   if (status === 'unavailable') {
     return (
       <main className="session-state">
-        <p role="alert">{t('sessionUnavailable')}</p>
+        <p role="alert">{t('auth.sessionUnavailable')}</p>
         <AppButton className="primary-button" onClick={retry} type="button">
-          {t('retry')}
+          {t('shared.retry')}
         </AppButton>
       </main>
     )

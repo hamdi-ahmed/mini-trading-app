@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LanguageProvider } from '../../../../locales/LanguageProvider'
-import { MarketCatalog } from './MarketCatalog'
+import { LanguageProvider } from '@/locales/LanguageProvider'
+import { MarketCatalog } from '@/features/market/components/layout/MarketCatalog'
 
 const queryMocks = vi.hoisted(() => ({
   funds: vi.fn(),
@@ -14,7 +14,7 @@ const queryMocks = vi.hoisted(() => ({
   botListDetails: vi.fn((): unknown[] => []),
 }))
 
-vi.mock('../../hooks/useCatalogQueries', () => ({
+vi.mock('@/features/market/hooks/useCatalogQueries', () => ({
   useFundsCatalog: queryMocks.funds,
   useFundCatalogDetails: queryMocks.fundDetails,
   useFundCatalogHistory: queryMocks.fundHistory,
@@ -23,7 +23,7 @@ vi.mock('../../hooks/useCatalogQueries', () => ({
   useBotCatalogDetails: queryMocks.botDetails,
 }))
 
-vi.mock('../../hooks/useMarketNews', () => ({
+vi.mock('@/features/market/hooks/useMarketNews', () => ({
   useMarketNews: () => ({ data: [], isPending: false, isError: false, refetch: vi.fn() }),
 }))
 

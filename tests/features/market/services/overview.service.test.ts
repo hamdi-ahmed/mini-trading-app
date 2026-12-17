@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadMarketChart } from './overview.service'
-import { loadMarketNews, loadNewsDetails } from './news.service'
+import { loadMarketChart } from '@/features/market/services/overview.service'
+import { loadMarketNews, loadNewsDetails } from '@/features/market/services/news.service'
 
 describe('market overview services', () => {
   const signal = new AbortController().signal

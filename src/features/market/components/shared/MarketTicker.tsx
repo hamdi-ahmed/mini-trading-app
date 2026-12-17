@@ -10,7 +10,7 @@ export function MarketTicker({ market, rows }: { market: Market; rows: MarketLis
   )
   if (!pricedRows.length) return null
   return (
-    <div aria-label={t('tickerLabel')} className="market-ticker">
+    <div aria-label={t('stocks.tickerLabel')} className="market-ticker">
       {pricedRows.map(({ symbol, price, status }) => (
         <div className="ticker-item" key={symbol}>
           <strong>{symbol}</strong>

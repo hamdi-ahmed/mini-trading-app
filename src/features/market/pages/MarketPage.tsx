@@ -20,9 +20,9 @@ export function MarketPage() {
   return (
     <div className="page-content">
       <header>
-        <p className="eyebrow">{t('marketOverview')}</p>
-        <h1 className="page-title">{t('exploreMarkets')}</h1>
-        <p className="page-description">{t('marketDescription')}</p>
+        <p className="eyebrow">{t('stocks.marketOverview')}</p>
+        <h1 className="page-title">{t('stocks.exploreMarkets')}</h1>
+        <p className="page-description">{t('stocks.marketDescription')}</p>
       </header>
       <MarketTabs market={market} onChange={selectMarket} />
       {market === MarketSection.Funds || market === MarketSection.Bots ? (

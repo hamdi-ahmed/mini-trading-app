@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { LanguageContext } from './LanguageContext'
-import { translations } from './translations'
-import type { Language } from './translations'
+import { translate } from './i18n'
+import type { Language, TranslationKey, TranslationValues } from './types'
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>('en')
@@ -10,14 +10,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
-    document.title = translations[language].brand
+    document.title = translate(language, 'shared.brand')
   }, [language])
 
   const value = useMemo(
     () => ({
       language,
       toggleLanguage: () => setLanguage((current) => (current === 'en' ? 'ar' : 'en')),
-      t: (key: keyof typeof translations.en) => translations[language][key],
+      t: (key: TranslationKey, values?: TranslationValues) => translate(language, key, values),
     }),
     [language],
   )

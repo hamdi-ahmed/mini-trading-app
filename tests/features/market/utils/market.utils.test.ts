@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { mergeLiveQuote, parseLiveQuote, parseSaudiStocks, quoteStatus } from './market.utils'
+import {
+  mergeLiveQuote,
+  parseLiveQuote,
+  parseSaudiStocks,
+  quoteStatus,
+} from '@/features/market/utils/market.utils'
 
 const now = Date.parse('2026-01-02T15:00:00Z')
 const quote = (time: number, value: number, sequence = 1) => ({

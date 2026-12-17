@@ -40,7 +40,7 @@ export function useMarketRows(market: Market) {
             symbol,
             name: language === 'ar' ? nameAr : name,
             price,
-            status: t(isMock ? 'feedIllustrative' : 'feedSnapshot'),
+            status: t(isMock ? 'marketFeed.illustrative' : 'marketFeed.snapshot'),
             changePercent,
             volume,
             value,

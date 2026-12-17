@@ -13,7 +13,7 @@ export function MarketTabs({
 }) {
   const { t } = useLanguage()
   return (
-    <div aria-label={t('marketSections')} className="market-tabs" role="group">
+    <div aria-label={t('stocks.marketSections')} className="market-tabs" role="group">
       {MARKET_TABS.map(({ market: option, label, icon }) => (
         <AppButton
           aria-pressed={market === option}

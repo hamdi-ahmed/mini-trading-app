@@ -55,21 +55,21 @@ export function PriceChart({ points, label }: { points: ChartPoint[]; label: str
 
   return (
     <div className="price-chart" dir="ltr" ref={ref}>
-      <div aria-label={t('chartStyle')} className="chart-periods chart-styles" role="group">
+      <div aria-label={t('stocks.chart.style')} className="chart-periods chart-styles" role="group">
         {CHART_STYLES.map(({ value, label: title }) => (
           <AppButton
             aria-pressed={active === value}
             disabled={value === 'candle' && !hasCandles}
             key={value}
             onClick={() => setStyle(value)}
-            title={value === 'candle' && !hasCandles ? t('candlesUnavailable') : undefined}
+            title={value === 'candle' && !hasCandles ? t('stocks.candlesUnavailable') : undefined}
             type="button"
           >
             {t(title)}
           </AppButton>
         ))}
       </div>
-      <p className="chart-help">{t('chartInteraction')}</p>
+      <p className="chart-help">{t('stocks.chart.interaction')}</p>
       <svg
         aria-label={label}
         aria-describedby={`${gradientId}-help`}
@@ -106,7 +106,7 @@ export function PriceChart({ points, label }: { points: ChartPoint[]; label: str
         }}
       >
         <title>{label}</title>
-        <desc id={`${gradientId}-help`}>{t('chartInteraction')}</desc>
+        <desc id={`${gradientId}-help`}>{t('stocks.chart.interaction')}</desc>
         <defs>
           <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="var(--primary)" stopOpacity=".22" />
@@ -187,12 +187,13 @@ export function PriceChart({ points, label }: { points: ChartPoint[]; label: str
         <div className="chart-tooltip" role="status">
           <time dateTime={point.timestamp}>{date.format(new Date(point.timestamp))}</time>
           <strong>
-            {t('price')}: {number.format(point.close)}
+            {t('stocks.price')}: {number.format(point.close)}
           </strong>
           {active === 'candle' && (
             <span>
-              {t('detailOpen')}: {number.format(point.open!)} · {t('detailDayHigh')}:{' '}
-              {number.format(point.high!)} · {t('detailDayLow')}: {number.format(point.low!)}
+              {t('stocks.details.open')}: {number.format(point.open!)} ·{' '}
+              {t('stocks.details.dayHigh')}: {number.format(point.high!)} ·{' '}
+              {t('stocks.details.dayLow')}: {number.format(point.low!)}
             </span>
           )}
         </div>

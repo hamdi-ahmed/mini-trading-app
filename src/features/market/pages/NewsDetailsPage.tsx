@@ -16,15 +16,15 @@ export function NewsDetailsPage() {
     <div className="page-content market-news-detail-page">
       <BackLink
         to={routePaths.market(article ? NEWS_MARKET_SECTIONS[article.market] : undefined)}
-        title={t('newsBack')}
+        title={t('news.back')}
       />
       <ResourceState
         className="news-message"
         loading={isPending}
         error={isError}
         hasData={Boolean(article)}
-        loadingMessage={t('newsDetailsLoading')}
-        errorMessage={t('newsDetailsUnavailable')}
+        loadingMessage={t('news.detailsLoading')}
+        errorMessage={t('news.detailsUnavailable')}
         onRetry={() => void refetch()}
       />
       {article && <NewsArticle article={article} />}

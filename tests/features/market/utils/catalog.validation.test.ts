@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatCatalogNumber, sliceFundHistoryByRange } from './catalog.format'
+import {
+  formatCatalogNumber,
+  sliceFundHistoryByRange,
+} from '@/features/market/utils/catalog.format'
 import {
   parseFundHistory,
   parseMutualFundDetails,
   parseMutualFunds,
   parseTradingBotDetails,
-} from './catalog.validation'
+} from '@/features/market/utils/catalog.validation'
 
 const fund = {
   symbol: 'AFQ1',

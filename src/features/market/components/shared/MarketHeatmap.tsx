@@ -24,21 +24,21 @@ export function MarketHeatmap({ market, rows }: { market: Market; rows: MarketLi
   const money = marketCurrencyFormatter(language, market)
   return (
     <FullscreenPanel
-      title={t('heatmap')}
+      title={t('heatmap.title')}
       headingId="heatmap-title"
       icon={<AppIcon name="heatmap" />}
-      description={t('heatmapDescription')}
+      description={t('heatmap.description')}
       actions={
         <span className="preview-badge">
-          {visible.length} {t('stocksCount')}
+          {visible.length} {t('stocks.stocksCount')}
         </span>
       }
     >
       <input
-        aria-label={t('filterStocks')}
+        aria-label={t('stocks.filterStocks')}
         className="stock-filter heatmap-filter"
         onChange={(event) => setFilter(event.target.value)}
-        placeholder={t('searchStocks')}
+        placeholder={t('stocks.searchStocks')}
         type="search"
         value={filter}
       />
@@ -68,7 +68,7 @@ export function MarketHeatmap({ market, rows }: { market: Market; rows: MarketLi
                 <bdi>{price === undefined ? '—' : money.format(price)}</bdi>
                 <bdi className="heatmap-change">
                   {changePercent === undefined
-                    ? t('feedWaiting')
+                    ? t('marketFeed.waiting')
                     : `${number.format(changePercent)}%`}
                 </bdi>
                 <small>{status}</small>
@@ -77,9 +77,9 @@ export function MarketHeatmap({ market, rows }: { market: Market; rows: MarketLi
           })}
         </div>
       ) : (
-        <EmptyState className="news-message" title={t('marketEmpty')} />
+        <EmptyState className="news-message" title={t('stocks.marketEmpty')} />
       )}
-      <p className="overview-source">{t('heatmapLegend')}</p>
+      <p className="overview-source">{t('heatmap.legend')}</p>
     </FullscreenPanel>
   )
 }

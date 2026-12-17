@@ -1,9 +1,9 @@
-import type { TranslationKey } from '../../../locales/translations'
+import type { TranslationKey } from '../../../locales/types'
 
 export const CHART_STYLES = [
-  { value: 'area', label: 'chartArea' },
-  { value: 'line', label: 'chartLine' },
-  { value: 'candle', label: 'chartCandle' },
+  { value: 'area', label: 'stocks.chart.area' },
+  { value: 'line', label: 'stocks.chart.line' },
+  { value: 'candle', label: 'stocks.chart.candle' },
 ] as const satisfies readonly { value: string; label: TranslationKey }[]
 
 export type ChartStyle = (typeof CHART_STYLES)[number]['value']

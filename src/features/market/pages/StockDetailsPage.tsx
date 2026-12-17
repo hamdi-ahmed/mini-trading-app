@@ -10,9 +10,11 @@ import { StockHistory } from '@/features/market/components/shared/StockHistory'
 import { InternationalStockPrice } from '../components/international/InternationalStockPrice'
 import { SaudiStockPrice } from '../components/saudi/SaudiStockPrice'
 import { StockTrades } from '@/features/market/components/shared/StockTrades'
+import { MarketNewsFeed } from '@/features/market/components/news/MarketNewsFeed'
 import { useStockDetails } from '@/features/market/hooks/useStockDetails'
 import { ChartPeriod } from '@/features/market/types/chart.types'
 import { Market } from '@/features/market/types/market.types'
+import '../components/shared/stock-details.css'
 
 function StockDetails({ market, symbol }: { market: Market; symbol: string }) {
   const { t } = useLanguage()
@@ -22,33 +24,36 @@ function StockDetails({ market, symbol }: { market: Market; symbol: string }) {
 
   return (
     <div className="page-content detail-page">
-      <BackLink to={routePaths.market(market)} title={t('returnToMarket')} />
+      <BackLink to={routePaths.market(market)} title={t('shared.returnToMarket')} />
       {market === Market.Saudi && (
         <ResourceState
           className="market-message"
           loading={isPending}
           error={isError}
           hasData={details !== undefined}
-          loadingMessage={t('marketLoading')}
-          errorMessage={t('marketUnavailable')}
+          loadingMessage={t('stocks.marketLoading')}
+          errorMessage={t('stocks.marketUnavailable')}
           onRetry={() => void refetch()}
         />
       )}
-      {market === Market.US ? (
-        <InternationalStockPrice symbol={symbol} />
-      ) : (
-        <SaudiStockPrice symbol={symbol} company={details} />
-      )}
-      <StockHistory
-        market={market}
-        symbol={symbol}
-        period={period}
-        onPeriodChange={setPeriod}
-        query={history}
-      />
-      <div className="detail-grid">
+      <div className="stock-details-layout">
+        {market === Market.US ? (
+          <InternationalStockPrice symbol={symbol} />
+        ) : (
+          <SaudiStockPrice symbol={symbol} company={details} />
+        )}
+        <StockHistory
+          market={market}
+          symbol={symbol}
+          period={period}
+          onPeriodChange={setPeriod}
+          query={history}
+        />
         <StockCompany market={market} query={company} />
         <StockTrades market={market} query={trades} />
+        <div className="stock-details-news">
+          <MarketNewsFeed market={market} />
+        </div>
       </div>
     </div>
   )
@@ -64,9 +69,9 @@ export function StockDetailsPage() {
   ) {
     return (
       <div className="page-content">
-        <EmptyState title={t('detailInvalid')} />
+        <EmptyState title={t('stocks.details.invalid')} />
         <Link className="text-link" to={routes.market}>
-          {t('returnToMarket')}
+          {t('shared.returnToMarket')}
         </Link>
       </div>
     )

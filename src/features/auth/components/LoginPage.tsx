@@ -31,15 +31,15 @@ export function LoginPage() {
   if (status === 'loading')
     return (
       <main className="session-state" role="status">
-        {t('sessionLoading')}
+        {t('auth.sessionLoading')}
       </main>
     )
   if (status === 'unavailable') {
     return (
       <main className="session-state">
-        <p role="alert">{t('sessionUnavailable')}</p>
+        <p role="alert">{t('auth.sessionUnavailable')}</p>
         <AppButton className="primary-button" onClick={retry} type="button">
-          {t('retry')}
+          {t('shared.retry')}
         </AppButton>
       </main>
     )
@@ -63,15 +63,15 @@ export function LoginPage() {
 
   const notice =
     error === 'credentials'
-      ? t('invalidCredentials')
+      ? t('auth.invalidCredentials')
       : error === 'unavailable'
-        ? t('loginUnavailable')
+        ? t('auth.loginUnavailable')
         : message === 'expired'
-          ? t('sessionExpired')
+          ? t('auth.sessionExpired')
           : message === 'invalidSession'
-            ? t('invalidSession')
+            ? t('auth.invalidSession')
             : message === 'signOutUnconfirmed'
-              ? t('signOutUnconfirmed')
+              ? t('auth.signOutUnconfirmed')
               : null
 
   return (
@@ -79,9 +79,9 @@ export function LoginPage() {
       <section className="login-hero">
         <Brand />
         <div>
-          <p className="login-hero-label">{t('marketOverview')}</p>
-          <h1>{t('loginHero')}</h1>
-          <p>{t('loginHeroDescription')}</p>
+          <p className="login-hero-label">{t('stocks.marketOverview')}</p>
+          <h1>{t('auth.loginHero')}</h1>
+          <p>{t('auth.loginHeroDescription')}</p>
         </div>
         <svg
           aria-hidden="true"
@@ -99,21 +99,21 @@ export function LoginPage() {
       </section>
       <section className="login-content">
         <AppButton
-          aria-label={t('switchLanguage')}
+          aria-label={t('shared.switchLanguage')}
           className="language-button login-language"
           onClick={toggleLanguage}
           type="button"
         >
-          {t('languageLabel')}
+          {t('shared.languageLabel')}
         </AppButton>
         <div className="login-card">
           <div className="login-mobile-brand">
             <Brand />
           </div>
-          <h2>{t('signIn')}</h2>
-          <p className="login-description">{t('signInDescription')}</p>
+          <h2>{t('auth.signIn')}</h2>
+          <p className="login-description">{t('auth.signInDescription')}</p>
           <form className="login-form" onSubmit={handleSubmit}>
-            <label htmlFor="email">{t('email')}</label>
+            <label htmlFor="email">{t('auth.email')}</label>
             <input
               autoComplete="username"
               id="email"
@@ -122,7 +122,7 @@ export function LoginPage() {
               type="email"
               value={email}
             />
-            <label htmlFor="password">{t('password')}</label>
+            <label htmlFor="password">{t('auth.password')}</label>
             <input
               autoComplete="current-password"
               id="password"
@@ -137,7 +137,7 @@ export function LoginPage() {
               </p>
             )}
             <AppButton className="primary-button" disabled={pending} type="submit">
-              {pending ? t('signingIn') : t('signIn')}
+              {pending ? t('auth.signingIn') : t('auth.signIn')}
             </AppButton>
           </form>
         </div>

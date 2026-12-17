@@ -17,3 +17,6 @@ description: Review frontend changes for correctness, clean architecture, access
    live versus snapshot labels, and tests for changed behavior.
 7. Verify findings rather than reporting speculation. Report actionable findings with file locations and consequences, ordered by severity.
    Clearly say when no findings were identified and note any validation gaps.
+8. Verify translations live in matching English/Arabic domain modules with typed
+   dot-separated keys. Keep tests under root `tests/`, included in TypeScript checks,
+   and confirm private provider credentials never enter frontend environments or bundles.

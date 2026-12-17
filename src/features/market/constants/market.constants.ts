@@ -1,4 +1,4 @@
-import type { TranslationKey } from '../../../locales/translations'
+import type { TranslationKey } from '../../../locales/types'
 import { ChartPeriod } from '../types/chart.types'
 import { Market } from '../types/market.types'
 import { MarketSection } from '../types/dashboard.types'
@@ -87,14 +87,14 @@ export const PRICE_STALE_MS = 60_000
 export const SNAPSHOT_INTERVAL_MS = 30_000
 
 export const CHART_PERIOD_OPTIONS: ReadonlyArray<{ value: ChartPeriod; label: TranslationKey }> = [
-  { value: ChartPeriod.Day, label: 'chartPeriodDay' },
-  { value: ChartPeriod.Week, label: 'chartPeriodWeek' },
-  { value: ChartPeriod.Month, label: 'chartPeriodMonth' },
-  { value: ChartPeriod.ThreeMonths, label: 'chartPeriodThreeMonths' },
-  { value: ChartPeriod.SixMonths, label: 'chartPeriodSixMonths' },
-  { value: ChartPeriod.Year, label: 'chartPeriodYear' },
-  { value: ChartPeriod.ThreeYears, label: 'chartPeriodThreeYears' },
-  { value: ChartPeriod.YearToDate, label: 'chartPeriodYearToDate' },
+  { value: ChartPeriod.Day, label: 'stocks.chart.periodDay' },
+  { value: ChartPeriod.Week, label: 'stocks.chart.periodWeek' },
+  { value: ChartPeriod.Month, label: 'stocks.chart.periodMonth' },
+  { value: ChartPeriod.ThreeMonths, label: 'stocks.chart.periodThreeMonths' },
+  { value: ChartPeriod.SixMonths, label: 'stocks.chart.periodSixMonths' },
+  { value: ChartPeriod.Year, label: 'stocks.chart.periodYear' },
+  { value: ChartPeriod.ThreeYears, label: 'stocks.chart.periodThreeYears' },
+  { value: ChartPeriod.YearToDate, label: 'stocks.chart.periodYearToDate' },
 ]
 
 export const CHART_INTERVALS: Record<ChartPeriod, string> = {
@@ -118,8 +118,8 @@ export const MARKET_TABS: ReadonlyArray<{
   label: TranslationKey
   icon: AppIconName
 }> = [
-  { market: MarketSection.Saudi, label: 'saudiMarket', icon: 'chart' },
-  { market: MarketSection.US, label: 'internationalMarket', icon: 'company' },
-  { market: MarketSection.Funds, label: 'mutualFunds', icon: 'fund' },
-  { market: MarketSection.Bots, label: 'tradingBots', icon: 'bot' },
+  { market: MarketSection.Saudi, label: 'stocks.saudiMarket', icon: 'chart' },
+  { market: MarketSection.US, label: 'stocks.internationalMarket', icon: 'company' },
+  { market: MarketSection.Funds, label: 'stocks.mutualFunds', icon: 'fund' },
+  { market: MarketSection.Bots, label: 'stocks.tradingBots', icon: 'bot' },
 ]

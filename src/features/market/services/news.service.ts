@@ -1,6 +1,6 @@
 import { ENDPOINTS } from '../../../constants/endpoints'
 import { isRecord, isTimestamp } from '../../../lib/validation'
-import type { Language } from '../../../locales/translations'
+import type { Language } from '../../../locales/types'
 import { NewsMarket } from '../types/news.types'
 import type { AuthenticatedRequest } from '../types/market.types'
 import type { NewsArticle, NewsCategory, NewsDetails, NewsSentiment } from '../types/news.types'

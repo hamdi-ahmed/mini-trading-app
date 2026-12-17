@@ -28,31 +28,36 @@ export function StockHistory({
   const first = points?.[0]
   const last = points?.at(-1)
   return (
-    <section className="detail-card" aria-labelledby="stock-chart-title">
+    <section className="detail-card stock-details-chart" aria-labelledby="stock-chart-title">
       <header className="overview-chart-header">
         <div>
-          <p className="overview-kicker">{t('marketChart')}</p>
-          <h2 id="stock-chart-title">{t('detailPriceHistory')}</h2>
+          <h2 id="stock-chart-title">{t('stocks.details.priceHistory')}</h2>
+          <p className="overview-source">
+            {t(
+              market === Market.Saudi
+                ? 'stocks.details.chartIllustrative'
+                : 'stocks.details.chartIex',
+            )}
+          </p>
         </div>
         <ChartPeriodSelector period={period} onChange={onPeriodChange} />
       </header>
-      <p className="overview-source">
-        {t(market === Market.Saudi ? 'detailChartIllustrative' : 'detailChartIex')}
-      </p>
       <ResourceState
         className="overview-placeholder"
         loading={isPending}
         error={isError}
         hasData={points !== undefined}
-        loadingMessage={t('detailHistoryLoading')}
-        errorMessage={t('detailHistoryUnavailable')}
+        loadingMessage={t('stocks.details.historyLoading')}
+        errorMessage={t('stocks.details.historyUnavailable')}
         onRetry={() => void refetch()}
       />
-      {points && !last && <EmptyState className="overview-placeholder" title={t('chartEmpty')} />}
+      {points && !last && (
+        <EmptyState className="overview-placeholder" title={t('stocks.chart.empty')} />
+      )}
       {points && first && last && (
         <>
           <PriceChart
-            label={`${symbol}: ${t('chartFirst')} ${number.format(first.close)}, ${t('chartLast')} ${number.format(last.close)}`}
+            label={`${symbol}: ${t('stocks.chart.first')} ${number.format(first.close)}, ${t('stocks.chart.last')} ${number.format(last.close)}`}
             points={points}
           />
           <div className="chart-dates">

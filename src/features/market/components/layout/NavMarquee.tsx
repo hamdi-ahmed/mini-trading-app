@@ -18,18 +18,18 @@ export function NavMarquee({ rows }: { rows: SectorObservation[] }) {
     signDisplay: 'exceptZero',
   })
   if (!sectors.length)
-    return <EmptyState className="nav-marquee-state" title={t('metricUnavailable')} />
+    return <EmptyState className="nav-marquee-state" title={t('stocks.metricUnavailable')} />
 
   return (
     <aside
       className={`nav-marquee${paused ? ' is-paused' : ''}`}
-      aria-label={t('sectorTicker')}
-      title={`${t('saudiSource')} ${t('sectorDescription')}`}
+      aria-label={t('stocks.sectorTicker')}
+      title={`${t('marketFeed.saudiSource')} ${t('stocks.sectorDescription')}`}
     >
       <div
         className="nav-marquee-viewport"
         role="group"
-        aria-label={t('sectorTicker')}
+        aria-label={t('stocks.sectorTicker')}
         tabIndex={0}
       >
         <div className="nav-marquee-track">
@@ -65,7 +65,7 @@ export function NavMarquee({ rows }: { rows: SectorObservation[] }) {
       </div>
       <AppButton
         className="nav-marquee-toggle icon-button"
-        aria-label={t(paused ? 'resumeTicker' : 'pauseTicker')}
+        aria-label={t(paused ? 'stocks.resumeTicker' : 'stocks.pauseTicker')}
         onClick={() => setPaused((value) => !value)}
       >
         <AppIcon name={paused ? 'play' : 'pause'} size={15} />

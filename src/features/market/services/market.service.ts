@@ -1,3 +1,4 @@
+import { BASE_URL } from '@/constants/AppEnvironments'
 import { SAUDI_SYMBOLS, US_SYMBOLS } from '../constants/market.constants'
 import { ENDPOINTS } from '../../../constants/endpoints'
 import { Market } from '../types/market.types'
@@ -69,7 +70,7 @@ export async function createStreamTicket(request: AuthenticatedRequest, signal: 
 }
 
 export function marketStreamUrl() {
-  const base = import.meta.env.VITE_BASE_URL || '/api'
+  const base = BASE_URL
   if (!/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(base)) throw new Error('Invalid API base path')
   const url = new URL(
     `${base.replace(/\/$/, '')}${ENDPOINTS.feed.stream()}`,

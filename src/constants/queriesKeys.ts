@@ -1,4 +1,4 @@
-import type { Language } from '../locales/translations'
+import type { Language } from '../locales/types'
 import type { ChartPeriod } from '../features/market/types/chart.types'
 import type { Market } from '../features/market/types/market.types'
 import type { NewsMarket } from '../features/market/types/news.types'

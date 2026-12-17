@@ -39,9 +39,9 @@ export function StockDiscovery({ market, rows }: { market: Market; rows: MarketL
         <div>
           <h2 id="discovery-title">
             <AppIcon name="trend" />
-            {t('discoverStocks')}
+            {t('stocks.discoverStocks')}
           </h2>
-          <p>{t('discoveryDescription')}</p>
+          <p>{t('stocks.discoveryDescription')}</p>
         </div>
       </header>
       <div className="discovery-grid">
@@ -71,16 +71,19 @@ export function StockDiscovery({ market, rows }: { market: Market; rows: MarketL
                 loading={isPending}
                 error={isError}
                 hasData={points !== undefined}
-                loadingMessage={t('detailHistoryLoading')}
-                errorMessage={t('detailHistoryUnavailable')}
+                loadingMessage={t('stocks.details.historyLoading')}
+                errorMessage={t('stocks.details.historyUnavailable')}
                 onRetry={() => void refetch()}
                 className="sparkline-state"
               />
               {points?.length ? (
-                <StockSparkline points={points} label={`${name}: ${t('detailPriceHistory')}`} />
+                <StockSparkline
+                  points={points}
+                  label={`${name}: ${t('stocks.details.priceHistory')}`}
+                />
               ) : null}
               <p className="overview-source">
-                {t('chartPeriodMonth')} · {status}
+                {t('stocks.chart.periodMonth')} · {status}
               </p>
             </article>
           )

@@ -1,3 +1,5 @@
+import { BASE_URL } from '@/constants/AppEnvironments'
+
 export class ApiError extends Error {
   readonly status?: number
 
@@ -8,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-const configuredBase = import.meta.env.VITE_BASE_URL || '/api'
+const configuredBase = BASE_URL
 
 function apiUrl(path: string) {
   if (!/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(configuredBase)) {
