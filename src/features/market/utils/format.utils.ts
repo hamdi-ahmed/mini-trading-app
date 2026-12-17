@@ -1,4 +1,4 @@
-import type { Language } from '../../../locales/translations'
+import type { Language } from '../../../locales/types'
 import { MARKET_CURRENCIES } from '../constants/market.constants'
 import type { Market } from '../types/market.types'
 

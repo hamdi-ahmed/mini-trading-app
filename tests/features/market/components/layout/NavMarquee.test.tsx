@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { LanguageProvider } from '@/locales/LanguageProvider'
-import { NavMarquee } from './NavMarquee'
+import { NavMarquee } from '@/features/market/components/layout/NavMarquee'
 
 afterEach(cleanup)
 

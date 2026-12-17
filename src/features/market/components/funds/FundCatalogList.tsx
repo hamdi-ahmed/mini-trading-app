@@ -1,7 +1,7 @@
 import { AppIcon } from '../../../../components/shared/AppIcon'
 import { EmptyState } from '../../../../components/shared/EmptyState'
 import { formatCatalogCurrency, formatCatalogNumber } from '../../utils/catalog.format'
-import { catalogText } from '../../constants/catalog.translations'
+import { catalogText } from '../../utils/catalog.localization'
 import type { MutualFund } from '../../types/catalog.types'
 
 interface FundCatalogListProps {

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ENDPOINTS } from '../../../constants/endpoints'
-import { loadMutualFundHistory, loadMutualFunds, loadTradingBots } from './catalog.service'
+import { ENDPOINTS } from '@/constants/endpoints'
+import {
+  loadMutualFundHistory,
+  loadMutualFunds,
+  loadTradingBots,
+} from '@/features/market/services/catalog.service'
 
 const signal = new AbortController().signal
 

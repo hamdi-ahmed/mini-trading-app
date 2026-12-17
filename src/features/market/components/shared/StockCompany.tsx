@@ -4,7 +4,7 @@ import { Market } from '@/features/market/types/market.types'
 import type { QueryResource } from '@/features/market/types/resource.types'
 import type { CompanyDetails } from '@/features/market/types/stock-details.types'
 import { getLocale } from '@/features/market/utils/format.utils'
-import { companyMetrics } from '@/features/market/utils/stockDetails.utils'
+import { companyMetrics, saudiSourceKey } from '@/features/market/utils/stockDetails.utils'
 
 export function StockCompany({
   market,
@@ -18,30 +18,37 @@ export function StockCompany({
   const number = new Intl.NumberFormat(getLocale(language), { maximumFractionDigits: 2 })
   const description =
     language === 'ar' ? (details?.descriptionAr ?? details?.description) : details?.description
-  const source =
-    market === Market.US ? 'detailFmp' : details?.isMock === false ? 'feedSnapshot' : 'saudiSource'
+  const source = market === Market.US ? 'stocks.details.fmp' : saudiSourceKey(details)
 
   return (
-    <section className="detail-card">
-      <h2>{t('detailCompany')}</h2>
-      <p className="overview-source">{t(source)}</p>
-      <ResourceState
-        className="detail-text"
-        loading={isPending}
-        error={isError}
-        hasData={Boolean(details)}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t('detailCompanyUnavailable')}
-        onRetry={() => void refetch()}
-      />
-      {details && (
-        <>
-          <p className="detail-text">{description ?? t('detailNoDescription')}</p>
-          {details.partial && (
-            <p className="market-warning" role="status">
-              {t('detailPartialFundamentals')}
-            </p>
-          )}
+    <>
+      <section className="detail-card stock-details-company">
+        <h2>{t('stocks.details.company')}</h2>
+        <p className="overview-source">{t(source)}</p>
+        <ResourceState
+          className="detail-text"
+          loading={isPending}
+          error={isError}
+          hasData={Boolean(details)}
+          loadingMessage={t('stocks.marketLoading')}
+          errorMessage={t('stocks.details.companyUnavailable')}
+          onRetry={() => void refetch()}
+        />
+        {details && (
+          <>
+            <p className="detail-text">{description ?? t('stocks.details.noDescription')}</p>
+            {details.partial && (
+              <p className="market-warning" role="status">
+                {t('stocks.details.partialFundamentals')}
+              </p>
+            )}
+          </>
+        )}
+      </section>
+      <section className="detail-card stock-details-fundamentals">
+        <h2>{t('stocks.details.keyMetrics')}</h2>
+        <p className="overview-source">{t(source)}</p>
+        {details && (
           <dl className="detail-metrics">
             {companyMetrics(details, language, number).map(({ label, value }) => (
               <div key={label}>
@@ -52,8 +59,8 @@ export function StockCompany({
               </div>
             ))}
           </dl>
-        </>
-      )}
-    </section>
+        )}
+      </section>
+    </>
   )
 }

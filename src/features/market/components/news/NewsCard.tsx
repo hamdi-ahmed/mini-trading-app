@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
+import { getMessages } from '@/locales/i18n'
 import { AppIcon } from '../../../../components/shared/AppIcon'
 import { routePaths } from '../../../../constants/routes'
 import { useLanguage } from '../../../../locales/LanguageContext'
 import type { NewsArticle } from '../../types/news.types'
 import { getLocale } from '../../utils/format.utils'
 import { NewsImage } from './NewsImage'
-import { NEWS_LABELS } from '../../constants/news.constants'
 
 export function NewsCard({
   article,
@@ -15,7 +15,7 @@ export function NewsCard({
   compact?: boolean
 }) {
   const { language } = useLanguage()
-  const labels = NEWS_LABELS[language]
+  const labels = getMessages(language).news.article
   const date = new Intl.DateTimeFormat(getLocale(language), { dateStyle: 'medium' })
   return (
     <article className={`market-news__card${compact ? ' market-news__card--compact' : ''}`}>

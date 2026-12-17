@@ -25,8 +25,8 @@ export function MarketNews({
           <AppIcon name="news" />
         </span>
         <div>
-          <h2 id="market-news-title">{t('latestNews')}</h2>
-          <p>{t('newsDescription')}</p>
+          <h2 id="market-news-title">{t('news.title')}</h2>
+          <p>{t('news.description')}</p>
         </div>
       </header>
       <ResourceState
@@ -34,12 +34,12 @@ export function MarketNews({
         loading={status === 'loading'}
         error={error}
         hasData={status === 'ready'}
-        loadingMessage={t('newsLoading')}
-        errorMessage={t('newsUnavailable')}
+        loadingMessage={t('news.loading')}
+        errorMessage={t('news.unavailable')}
         onRetry={onRetry}
       />
       {status === 'ready' && articles.length === 0 && (
-        <EmptyState className="news-message" title={t('newsEmpty')} />
+        <EmptyState className="news-message" title={t('news.empty')} />
       )}
       {status === 'ready' && articles.length > 0 && (
         <div className="market-news__grid">

@@ -41,8 +41,19 @@ afterEach(() => {
 })
 
 describe('stock details', () => {
-  it('shows Saudi demo details and switches between chart styles without fabricating candles', async () => {
+  it('shows delayed Sahmk prices separately from illustrative history and preserves chart controls', async () => {
     const request = vi.fn((path: string) => {
+      if (path.includes('/sahmk/quote/'))
+        return Promise.resolve({
+          symbol: '2222',
+          name_en: 'Aramco',
+          price: 27,
+          change_percent: 1.2,
+          is_delayed: true,
+        })
+      if (path.includes('/sahmk/company/'))
+        return Promise.resolve({ symbol: '2222', name_en: 'Aramco', currency: 'SAR' })
+      if (path.includes('/news')) return Promise.resolve([])
       if (path.includes('/history'))
         return Promise.resolve({
           symbol: '2222',
@@ -65,6 +76,11 @@ describe('stock details', () => {
     })
     renderDetails(request, '/stocks/SA/2222')
     expect(await screen.findByRole('heading', { name: 'Aramco' })).toBeTruthy()
+    expect(screen.getByRole('complementary', { name: 'Market snapshot' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Buy' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Sell' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getAllByText('Sahmk · Delayed price snapshot').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Live')).toBeNull()
     expect(
       screen.getByText('Illustrative historical data from the backend, not real market history.'),
     ).toBeTruthy()

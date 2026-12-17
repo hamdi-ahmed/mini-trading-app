@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { TradingBot } from '../types/catalog.types'
-import { summarizeCatalogBots } from './catalog.summary'
+import type { TradingBot } from '@/features/market/types/catalog.types'
+import { summarizeCatalogBots } from '@/features/market/utils/catalog.summary'
 
 const bot = (overrides: Partial<TradingBot>): TradingBot => ({
   id: 'bot',

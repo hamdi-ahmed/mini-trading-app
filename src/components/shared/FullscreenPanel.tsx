@@ -57,7 +57,7 @@ export function FullscreenPanel({
           <AppButton
             ref={expanded ? undefined : triggerRef}
             className="icon-button"
-            aria-label={`${t(expanded ? 'exitFullscreen' : 'viewFullscreen')}: ${title}`}
+            aria-label={`${t(expanded ? 'shared.exitFullscreen' : 'shared.viewFullscreen')}: ${title}`}
             onClick={toggle}
           >
             <AppIcon name={expanded ? 'collapse' : 'expand'} size={18} />

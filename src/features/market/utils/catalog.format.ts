@@ -1,4 +1,4 @@
-import type { Language } from '../../../locales/translations'
+import type { Language } from '../../../locales/types'
 import type { ChartPoint } from '../types/chart.types'
 import type { FundRange } from '../types/catalog.types'
 import { getLocale } from './format.utils'

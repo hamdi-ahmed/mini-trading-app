@@ -15,13 +15,13 @@ export function MarketMovers({ market, rows }: { market: Market; rows: MarketLis
   )
   const groups = [
     {
-      title: t('topGainers'),
+      title: t('stocks.topGainers'),
       rows: movers
         .filter((row) => row.changePercent > 0)
         .sort((a, b) => b.changePercent - a.changePercent),
     },
     {
-      title: t('topLosers'),
+      title: t('stocks.topLosers'),
       rows: movers
         .filter((row) => row.changePercent < 0)
         .sort((a, b) => a.changePercent - b.changePercent),
@@ -31,8 +31,8 @@ export function MarketMovers({ market, rows }: { market: Market; rows: MarketLis
     <section className="movers-section" aria-labelledby="market-movers-title">
       <div className="overview-section-header">
         <div>
-          <h2 id="market-movers-title">{t('marketMovers')}</h2>
-          <p>{t('moversDescription')}</p>
+          <h2 id="market-movers-title">{t('stocks.marketMovers')}</h2>
+          <p>{t('stocks.moversDescription')}</p>
         </div>
       </div>
       <div className="movers-grid">
@@ -40,7 +40,7 @@ export function MarketMovers({ market, rows }: { market: Market; rows: MarketLis
           <section className="movers-card" key={group.title}>
             <h3>{group.title}</h3>
             {group.rows.length === 0 ? (
-              <EmptyState className="movers-empty" title={t('noMovers')} />
+              <EmptyState className="movers-empty" title={t('stocks.noMovers')} />
             ) : (
               <ol>
                 {group.rows.slice(0, 5).map((row, index) => (

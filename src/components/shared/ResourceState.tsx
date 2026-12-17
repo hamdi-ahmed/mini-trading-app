@@ -35,7 +35,7 @@ export function ResourceState({
         <div className={className} role="alert">
           {errorMessage}{' '}
           <AppButton className="text-link" onClick={onRetry} type="button">
-            {t('retry')}
+            {t('shared.retry')}
           </AppButton>
         </div>
       )}

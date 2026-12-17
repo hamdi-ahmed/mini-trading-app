@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import { getMessages } from '@/locales/i18n'
 import { AppIcon } from '../../../../components/shared/AppIcon'
 import { useLanguage } from '../../../../locales/LanguageContext'
 import type { NewsCategory } from '../../types/news.types'
-import { NEWS_IMAGES, NEWS_LABELS } from '../../constants/news.constants'
+import { NEWS_IMAGES } from '../../constants/news.constants'
 import './news.css'
 
 function ImageContent({ src, illustrative }: { src: string; illustrative: boolean }) {
   const [failed, setFailed] = useState(false)
   const { language } = useLanguage()
-  const labels = NEWS_LABELS[language]
+  const labels = getMessages(language).news.article
   return (
     <>
       {failed ? (

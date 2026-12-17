@@ -11,7 +11,7 @@ import {
   sliceFundHistoryByRange,
 } from '../../utils/catalog.format'
 import { useFundCatalogDetails, useFundCatalogHistory } from '../../hooks/useCatalogQueries'
-import { catalogFundRange, catalogText, catalogValue } from '../../constants/catalog.translations'
+import { catalogFundRange, catalogText, catalogValue } from '../../utils/catalog.localization'
 import type { FundRange } from '../../types/catalog.types'
 
 interface FundCatalogDetailProps {

@@ -30,7 +30,7 @@ export function AppLayout() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
-        {t('skipToContent')}
+        {t('shared.skipToContent')}
       </a>
       <header className="app-header">
         <div className="header-start">
@@ -38,14 +38,14 @@ export function AppLayout() {
           <AppButton
             aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
-            aria-label={t('navigationMenu')}
+            aria-label={t('shared.navigationMenu')}
             className="icon-button mobile-menu-toggle"
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
           >
             <AppIcon name={menuOpen ? 'close' : 'menu'} size={19} />
           </AppButton>
-          <nav aria-label={t('mainNavigation')} className="desktop-navigation">
+          <nav aria-label={t('shared.mainNavigation')} className="desktop-navigation">
             {navigationItems.map(({ label, to }) =>
               to ? (
                 <NavLink className="top-link" end key={label} to={to}>
@@ -56,7 +56,7 @@ export function AppLayout() {
                   className="top-link"
                   disabled
                   key={label}
-                  title={t('unavailable')}
+                  title={t('shared.unavailable')}
                   type="button"
                 >
                   {t(label)}
@@ -67,37 +67,37 @@ export function AppLayout() {
         </div>
         <div className="header-actions">
           <AppButton
-            aria-label={`${t('search')}: ${t('unavailable')}`}
+            aria-label={`${t('shared.search')}: ${t('shared.unavailable')}`}
             className="search-placeholder"
             disabled
-            title={t('unavailable')}
+            title={t('shared.unavailable')}
             type="button"
           >
             <AppIcon name="search" size={17} />
-            <span>{t('search')}</span>
+            <span>{t('shared.search')}</span>
           </AppButton>
           <AppButton
-            aria-label={t('switchLanguage')}
+            aria-label={t('shared.switchLanguage')}
             className="language-button"
             onClick={toggleLanguage}
             type="button"
           >
-            {t('languageLabel')}
+            {t('shared.languageLabel')}
           </AppButton>
           <AppButton
-            aria-label={`${t('notifications')}: ${t('unavailable')}`}
+            aria-label={`${t('shared.notifications')}: ${t('shared.unavailable')}`}
             className="icon-button notification-button"
             disabled
-            title={t('unavailable')}
+            title={t('shared.unavailable')}
             type="button"
           >
             <AppIcon name="bell" size={19} />
           </AppButton>
           <AppButton
-            aria-label={`${t('profile')}: ${t('unavailable')}`}
+            aria-label={`${t('shared.profile')}: ${t('shared.unavailable')}`}
             className="icon-button profile-button"
             disabled
-            title={t('unavailable')}
+            title={t('shared.unavailable')}
             type="button"
           >
             <AppIcon name="user" size={19} />
@@ -108,11 +108,11 @@ export function AppLayout() {
             onClick={handleSignOut}
             type="button"
           >
-            {t('signOut')}
+            {t('auth.signOut')}
           </AppButton>
         </div>
         <nav
-          aria-label={t('mainNavigation')}
+          aria-label={t('shared.mainNavigation')}
           className="mobile-navigation"
           hidden={!menuOpen}
           id="mobile-navigation"
@@ -133,7 +133,7 @@ export function AppLayout() {
                 className="mobile-link"
                 disabled
                 key={label}
-                title={t('unavailable')}
+                title={t('shared.unavailable')}
                 type="button"
               >
                 {t(label)}
@@ -146,13 +146,13 @@ export function AppLayout() {
       <div className="app-body">
         {signOutError && (
           <p className="sign-out-error" role="alert">
-            {t('signOutError')}
+            {t('auth.signOutError')}
           </p>
         )}
         <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
-        <aside aria-label={t('quickActions')} className="quick-actions">
+        <aside aria-label={t('shared.quickActions')} className="quick-actions">
           {quickActions.map(({ label, icon, to }) =>
             to ? (
               <NavLink
@@ -168,11 +168,11 @@ export function AppLayout() {
               </NavLink>
             ) : (
               <AppButton
-                aria-label={`${t(label)}: ${t('unavailable')}`}
+                aria-label={`${t(label)}: ${t('shared.unavailable')}`}
                 className="quick-action"
                 disabled
                 key={label}
-                title={t('unavailable')}
+                title={t('shared.unavailable')}
                 type="button"
               >
                 <AppIcon name={icon} />

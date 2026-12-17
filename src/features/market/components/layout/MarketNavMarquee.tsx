@@ -13,8 +13,8 @@ export function MarketNavMarquee() {
         loading={isPending}
         error={isError}
         hasData={Boolean(data?.length)}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t('marketUnavailable')}
+        loadingMessage={t('stocks.marketLoading')}
+        errorMessage={t('stocks.marketUnavailable')}
         onRetry={() => void refetch()}
       />
       {data && <NavMarquee rows={data} />}

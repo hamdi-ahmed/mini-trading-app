@@ -1,6 +1,6 @@
 import { ENDPOINTS } from '../../../constants/endpoints'
 import type { AuthenticatedRequest } from '../types/market.types'
-import type { Language } from '../../../locales/translations'
+import type { Language } from '../../../locales/types'
 import {
   parseFundHistory,
   parseMutualFundDetails,

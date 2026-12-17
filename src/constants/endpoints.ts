@@ -1,5 +1,7 @@
+import { MARKET_DATA_GATEWAY_PATH } from './AppEnvironments'
+
 const segment = (value: string) => encodeURIComponent(value)
-const gateway = import.meta.env.VITE_MARKET_DATA_GATEWAY_PATH || '/v1/market-data'
+const gateway = MARKET_DATA_GATEWAY_PATH
 
 export function marketGatewayPath() {
   if (!/^\/(?!\/)[a-zA-Z0-9/_-]+$/.test(gateway))
@@ -19,6 +21,10 @@ export const ENDPOINTS = {
     stock: (symbol: string) => `/v1/market/stocks/${segment(symbol)}`,
     history: (symbol: string) => `/v1/market/stocks/${segment(symbol)}/history`,
     trades: (symbol: string) => `/v1/market/stocks/${segment(symbol)}/trades`,
+  },
+  sahmk: {
+    quote: (symbol: string) => `/v1/sahmk/quote/${segment(symbol)}`,
+    company: (symbol: string) => `/v1/sahmk/company/${segment(symbol)}`,
   },
   feed: {
     instruments: () => `${marketGatewayPath()}/instruments/resolve`,

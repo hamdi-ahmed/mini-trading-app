@@ -20,17 +20,17 @@ export function MarketActivity({ market, rows }: { market: Market; rows: MarketL
           <section
             className="movers-card"
             key={metric}
-            aria-label={t(metric === 'value' ? 'mostTraded' : 'highestVolume')}
+            aria-label={t(metric === 'value' ? 'stocks.mostTraded' : 'stocks.highestVolume')}
           >
             <h2 className="panel-title">
               <AppIcon name={metric} />
-              {t(metric === 'value' ? 'mostTraded' : 'highestVolume')}
+              {t(metric === 'value' ? 'stocks.mostTraded' : 'stocks.highestVolume')}
             </h2>
             <p className="overview-source">
-              {t(metric === 'value' ? 'tradedValueDescription' : 'volumeDescription')}
+              {t(metric === 'value' ? 'stocks.tradedValueDescription' : 'stocks.volumeDescription')}
             </p>
             {!ranked.length ? (
-              <EmptyState className="movers-empty" title={t('metricUnavailable')} />
+              <EmptyState className="movers-empty" title={t('stocks.metricUnavailable')} />
             ) : (
               <ol>
                 {ranked.map(({ symbol, name, value, volume, status }, index) => (

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { marketBreadth, rankMarketRows, sectorPerformance } from './dashboard.utils'
-import type { MarketListRow } from '../types/market.types'
+import {
+  marketBreadth,
+  rankMarketRows,
+  sectorPerformance,
+} from '@/features/market/utils/dashboard.utils'
+import type { MarketListRow } from '@/features/market/types/market.types'
 
 const rows: MarketListRow[] = [
   {

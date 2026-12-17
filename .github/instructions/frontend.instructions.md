@@ -41,3 +41,10 @@ applyTo: 'src/**/*.{ts,tsx,css}'
   feature hooks, services, constants, types and utilities at the feature root.
 - Match reference layouts using existing data contracts and shared UI. Label
   illustrative article images and never imply browse-only controls execute trades.
+- Keep translations in matching `src/locales/en` and `src/locales/ar` domain modules,
+  aggregated by each language's index. Use typed dot-separated keys from the shared
+  translation utility; do not add flat or feature-local language dictionaries.
+- Put all tests under root `tests/`, mirroring feature ownership, and use `@/` imports
+  for application modules. Keep tests included in TypeScript validation.
+- Read public environment settings through `src/constants/AppEnvironments.ts`.
+  Private market-provider keys belong only on the remote backend, never in `VITE_` variables.

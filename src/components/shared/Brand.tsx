@@ -6,7 +6,7 @@ export function Brand() {
   const { t } = useLanguage()
 
   return (
-    <Link className="brand" to={routes.market} aria-label={t('brand')}>
+    <Link className="brand" to={routes.market} aria-label={t('shared.brand')}>
       <svg aria-hidden="true" className="brand-icon" viewBox="0 0 40 40" fill="none">
         <rect width="40" height="40" rx="12" fill="currentColor" />
         <path
@@ -18,7 +18,7 @@ export function Brand() {
         />
         <circle cx="29" cy="10" r="2" fill="#78E6BB" />
       </svg>
-      <span>{t('brand')}</span>
+      <span>{t('shared.brand')}</span>
     </Link>
   )
 }

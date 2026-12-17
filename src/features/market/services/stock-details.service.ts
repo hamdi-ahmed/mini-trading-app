@@ -6,19 +6,8 @@ import { Market } from '../types/market.types'
 import type { AuthenticatedRequest } from '../types/market.types'
 import type { CompanyDetails, StockTrade } from '../types/stock-details.types'
 import { parseChartPoints } from './overview.service'
-
-function optionalText(value: unknown): string | undefined {
-  if (value == null || value === '') return undefined
-  if (typeof value !== 'string') throw new Error('Invalid stock details text')
-  return value
-}
-
-function optionalNumber(value: unknown): number | undefined {
-  if (value == null) return undefined
-  if (typeof value !== 'number' || !Number.isFinite(value))
-    throw new Error('Invalid stock details number')
-  return value
-}
+import { loadSaudiCompany } from './sahmk.service'
+import { optionalNumber, optionalText } from '../utils/stockDetails.validation'
 
 export async function loadCompanyDetails(
   request: AuthenticatedRequest,
@@ -26,16 +15,13 @@ export async function loadCompanyDetails(
   symbol: string,
   signal: AbortSignal,
 ): Promise<CompanyDetails> {
-  const path =
-    market === Market.Saudi
-      ? `${ENDPOINTS.market.stock(symbol)}?market=${Market.Saudi}`
-      : `${ENDPOINTS.feed.fundamentals()}?${new URLSearchParams({ market, symbol })}`
+  if (market === Market.Saudi) return loadSaudiCompany(request, symbol, signal)
+  const path = `${ENDPOINTS.feed.fundamentals()}?${new URLSearchParams({ market, symbol })}`
   const data = await request(path, { signal })
   if (
     !isRecord(data) ||
     data.market !== market ||
     data.symbol !== symbol ||
-    (market === Market.Saudi && (data.currency !== 'SAR' || typeof data.isMock !== 'boolean')) ||
     (market === Market.US &&
       (data.provider !== 'fmp' ||
         !Array.isArray(data.issues) ||
@@ -50,8 +36,8 @@ export async function loadCompanyDetails(
   }
   const marketCap = optionalNumber(data.marketCap)
   const eps = optionalNumber(data.eps)
-  const marketCapCurrency = market === Market.Saudi ? 'SAR' : optionalText(data.marketCapCurrency)
-  const epsCurrency = market === Market.Saudi ? 'SAR' : optionalText(data.epsCurrency)
+  const marketCapCurrency = optionalText(data.marketCapCurrency)
+  const epsCurrency = optionalText(data.epsCurrency)
   if (
     (marketCap !== undefined && (!marketCapCurrency || !/^[A-Z]{3}$/.test(marketCapCurrency))) ||
     (eps !== undefined && (!epsCurrency || !/^[A-Z]{3}$/.test(epsCurrency)))

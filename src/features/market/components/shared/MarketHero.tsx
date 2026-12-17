@@ -13,26 +13,26 @@ export function MarketHero({ rows }: { rows: MarketListRow[] }) {
     <section className="market-hero" aria-labelledby="market-pulse-title">
       <div>
         <p className="overview-kicker">
-          <AppIcon name="trend" size={16} /> {t('marketPulse')}
+          <AppIcon name="trend" size={16} /> {t('stocks.marketPulse')}
         </p>
-        <h2 id="market-pulse-title">{t('marketBreadth')}</h2>
-        <p>{t('coverageNotice')}</p>
+        <h2 id="market-pulse-title">{t('stocks.marketBreadth')}</h2>
+        <p>{t('stocks.coverageNotice')}</p>
       </div>
       <dl className="breadth-metrics">
         <div>
-          <dt>{t('advancing')}</dt>
+          <dt>{t('stocks.advancing')}</dt>
           <dd className="mover-positive">{number.format(advancing)}</dd>
         </div>
         <div>
-          <dt>{t('declining')}</dt>
+          <dt>{t('stocks.declining')}</dt>
           <dd className="mover-negative">{number.format(declining)}</dd>
         </div>
         <div>
-          <dt>{t('unchanged')}</dt>
+          <dt>{t('stocks.unchanged')}</dt>
           <dd>{number.format(unchanged)}</dd>
         </div>
         <div>
-          <dt>{t('awaitingData')}</dt>
+          <dt>{t('stocks.awaitingData')}</dt>
           <dd>{number.format(unavailable)}</dd>
         </div>
       </dl>

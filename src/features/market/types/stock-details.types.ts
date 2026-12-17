@@ -24,6 +24,8 @@ export interface CompanyDetails {
   epsCurrency?: string
   averageVolume?: number
   isMock?: boolean
+  isDelayed?: boolean
+  priceAsOf?: string
   partial?: boolean
 }
 

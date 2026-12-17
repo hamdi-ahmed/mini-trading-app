@@ -7,15 +7,15 @@ export function WatchlistPage() {
   return (
     <div className="page-content">
       <header>
-        <p className="eyebrow">{t('yourMarket')}</p>
-        <h1 className="page-title">{t('watchlist')}</h1>
-        <p className="page-description">{t('watchlistDescription')}</p>
+        <p className="eyebrow">{t('stocks.yourMarket')}</p>
+        <h1 className="page-title">{t('shared.watchlist')}</h1>
+        <p className="page-description">{t('watchlist.description')}</p>
       </header>
       <EmptyState
         className="empty-card"
         titleId="watchlist-status"
-        title={t('watchlistComingSoon')}
-        description={t('watchlistPending')}
+        title={t('watchlist.comingSoon')}
+        description={t('watchlist.pending')}
         icon={
           <span className="card-icon">
             <AppIcon name="star" size={24} />

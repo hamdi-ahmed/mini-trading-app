@@ -2,10 +2,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AuthContext } from '../features/auth/AuthContext'
-import { LanguageProvider } from '../locales/LanguageProvider'
-import App from './App'
-import { AppQueryProvider } from './AppQueryProvider'
+import { AuthContext } from '@/features/auth/AuthContext'
+import { LanguageProvider } from '@/locales/LanguageProvider'
+import App from '@/app/App'
+import { AppQueryProvider } from '@/app/AppQueryProvider'
 
 afterEach(cleanup)
 

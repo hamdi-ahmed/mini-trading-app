@@ -24,23 +24,27 @@ export function StockTrades({
     timeStyle: 'medium',
   })
   return (
-    <section className="detail-card">
-      <h2>{t('detailTrades')}</h2>
+    <section className="detail-card stock-details-trades">
+      <h2>{t('stocks.details.trades')}</h2>
       <p className="overview-source">
-        {t(market === Market.Saudi ? 'detailTradesIllustrative' : 'detailTradesIex')}
+        {t(
+          market === Market.Saudi
+            ? 'stocks.details.tradesIllustrative'
+            : 'stocks.details.tradesIex',
+        )}
       </p>
       <ResourceState
         className="detail-text"
         loading={isPending}
         error={isError}
         hasData={trades !== undefined}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t('detailTradesUnavailable')}
+        loadingMessage={t('stocks.marketLoading')}
+        errorMessage={t('stocks.details.tradesUnavailable')}
         onRetry={() => void refetch()}
       />
       {trades &&
         (trades.length === 0 ? (
-          <EmptyState className="detail-text" title={t('detailTradesEmpty')} />
+          <EmptyState className="detail-text" title={t('stocks.details.tradesEmpty')} />
         ) : (
           <AppTable
             className="stock-table"

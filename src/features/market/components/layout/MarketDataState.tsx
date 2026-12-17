@@ -26,35 +26,39 @@ export function MarketDataState({
   const { t } = useLanguage()
   const ready = !loading && !error
   return (
-    <section className="market-data-state" aria-label={t('marketDataStatus')}>
-      <p className="overview-source">{t(market === Market.Saudi ? 'saudiSource' : 'iexSource')}</p>
+    <section className="market-data-state" aria-label={t('stocks.marketDataStatus')}>
+      <p className="overview-source">
+        {t(market === Market.Saudi ? 'marketFeed.saudiSource' : 'marketFeed.iexSource')}
+      </p>
       <ResourceState
         className="market-message"
         loading={loading}
         error={Boolean(error)}
         hasData={ready}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t(error === 'entitlement' ? 'liveRequirements' : 'marketUnavailable')}
+        loadingMessage={t('stocks.marketLoading')}
+        errorMessage={t(
+          error === 'entitlement' ? 'marketFeed.liveRequirements' : 'stocks.marketUnavailable',
+        )}
         onRetry={onRetry}
       />
       {refreshError && (
         <div className="market-warning" role="alert">
-          {t('marketRefreshError')}{' '}
+          {t('stocks.marketRefreshError')}{' '}
           <AppButton className="text-link" onClick={onRetry}>
-            {t('retry')}
+            {t('shared.retry')}
           </AppButton>
         </div>
       )}
       {ready && market === Market.US && snapshotError && (
         <p className="market-warning" role="status">
-          {t('snapshotError')}
+          {t('marketFeed.snapshotError')}
         </p>
       )}
       {ready && market === Market.US && connection === 'unavailable' && (
         <div className="market-warning" role="alert">
-          {t('streamUnavailable')}{' '}
+          {t('marketFeed.streamUnavailable')}{' '}
           <AppButton className="text-link" onClick={onRetry}>
-            {t('retry')}
+            {t('shared.retry')}
           </AppButton>
         </div>
       )}

@@ -28,20 +28,20 @@ export function SectorPerformance({
     <section className="dashboard-panel" aria-labelledby="sector-title">
       <h2 className="panel-title" id="sector-title">
         <AppIcon name="chart" />
-        {t('sectorPerformance')}
+        {t('stocks.sectorPerformance')}
       </h2>
-      <p className="overview-source">{t('sectorDescription')}</p>
+      <p className="overview-source">{t('stocks.sectorDescription')}</p>
       <ResourceState
         loading={loading}
         error={error}
         hasData={sectors.length > 0}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t('sectorDataError')}
+        loadingMessage={t('stocks.marketLoading')}
+        errorMessage={t('stocks.sectorDataError')}
         onRetry={onRetry}
         className="news-message"
       />
       {!sectors.length && !loading && !error ? (
-        <EmptyState className="news-message" title={t('metricUnavailable')} />
+        <EmptyState className="news-message" title={t('stocks.metricUnavailable')} />
       ) : (
         <ul className="sector-list">
           {sectors.map(({ name, nameAr, changePercent, stockCount }) => (
@@ -50,7 +50,7 @@ export function SectorPerformance({
                 <span>
                   {language === 'ar' ? (nameAr ?? name) : name}
                   <small>
-                    {stockCount} {t('stocksCount')}
+                    {stockCount} {t('stocks.stocksCount')}
                   </small>
                 </span>
                 <bdi className={changePercent >= 0 ? 'mover-positive' : 'mover-negative'}>

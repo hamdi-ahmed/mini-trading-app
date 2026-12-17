@@ -1,13 +1,13 @@
+import { getMessages } from '@/locales/i18n'
 import { useLanguage } from '../../../../locales/LanguageContext'
 import type { NewsDetails } from '../../types/news.types'
 import { getLocale } from '../../utils/format.utils'
 import { NewsCard } from './NewsCard'
 import { NewsImage } from './NewsImage'
-import { NEWS_LABELS } from '../../constants/news.constants'
 
 export function NewsArticle({ article }: { article: NewsDetails }) {
   const { language } = useLanguage()
-  const labels = NEWS_LABELS[language]
+  const labels = getMessages(language).news.article
   const date = new Intl.DateTimeFormat(getLocale(language), {
     dateStyle: 'long',
     timeStyle: 'short',

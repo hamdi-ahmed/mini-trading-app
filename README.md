@@ -47,8 +47,11 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   invent fallback prices. Search filters the displayed heatmap; the redundant stock
   table has been removed. The expand control opens an accessible full-viewport
   heatmap with keyboard focus containment, Escape dismissal and focus restoration.
-- Stock links open a details page with company information, price history and
-  recent trades. Saudi details, history and trades are illustrative. US prices,
+- Stock links open an Ejada-style details layout with company information, a price
+  header, market snapshot, history, recent trades and news. Saudi quotes and company
+  profiles use the authenticated backend Sahmk proxy; delayed observations are
+  explicitly labeled and never described as live. Saudi history and trades remain
+  separately labeled illustrative data. US prices,
   history and trades use Alpaca IEX; company fundamentals use FMP when the backend
   has it configured. Partial or unavailable data is indicated in the UI.
 - Snapshots do not wait for the separate trading-clock request. When a current
@@ -87,7 +90,7 @@ appropriate. The cache is scoped to the current authentication session and is
 discarded on sign-out, expiry or a new sign-in; access-token refresh retains it.
 Freshness varies by source: US snapshots are fresh for 5 seconds, Saudi prices
 for 30 seconds, history and news for 1 minute, and instrument and US company
-information for 5 minutes. US snapshots also refresh every 30 seconds while
+information and Saudi quote/profile details for 5 minutes. US snapshots also refresh every 30 seconds while
 observed. Stale data is revalidated on relevant events such as navigation,
 reconnection or an explicit retry; window focus does not trigger a refresh.
 Stale times are not automatic polling intervals.
@@ -114,6 +117,17 @@ path. Set `VITE_MARKET_DATA_GATEWAY_PATH` if the backend gateway is mounted some
 other than `/v1/market-data`. For a production deployment, configure a same-origin `/api` reverse proxy
 with WebSocket upgrade support and TLS. Do not commit `.env.local` or provider
 credentials. Provider credentials belong on the backend, not in browser code.
+Public environment access is centralized in `src/constants/AppEnvironments.ts`.
+The optional LogoKit token is intended for public browser image requests. Do not
+copy Ejada's private Sahmk credential into a `VITE_SAHMK_API_KEY` variable.
+
+The deployed backend holds `SAHMK_API_KEY` and `SAHMK_BASE_URL` server-side and
+provides authenticated `/v1/sahmk/quote/:symbol` and `/v1/sahmk/company/:symbol`
+requests. The supplied test plan provides delayed quotes, has a 10-request/minute
+and 100-request/day quota, and denies bulk quotes and historical data. The curated
+heatmap, market chart and trade tape therefore remain explicitly illustrative;
+they are not silently presented as Sahmk data. Provider authorization and rate-limit
+failures remain visible with retry controls instead of invented prices.
 
 The demo keeps access and refresh tokens in browser session storage for the current
 tab and refreshes access on authenticated requests. Tokens in browser storage remain
@@ -124,10 +138,11 @@ endpoints do not enforce real MFA; this app does not present them as security fe
 ## Structure
 
 - `src/app`: nested application route configuration and session-scoped query provider.
-- `src/constants`: route patterns/path builders, endpoint builders and stable query-key factories.
+- `src/constants`: public app environments, route patterns/path builders, endpoints and query keys.
 - `src/components`: reusable layout and UI.
 - `src/features`: market and watchlist feature code.
-- `src/locales`: typed translations and language state.
+- `src/locales`: English/Arabic domain dictionaries, typed translation utilities and language state.
+- `tests`: all component, service and utility tests, mirroring source ownership.
 - `src/index.css`: shared theme tokens and styles.
 
 Shared `AppButton`, `AppTable` and `EmptyState` components provide consistent
@@ -166,7 +181,44 @@ URL templates across components.
 Unavailable navigation actions are disabled until their features are in scope.
 `AppIcon`, `StockAvatar` and `BackLink` share icon, stock-logo and back-navigation
 presentation. News requests live in a dedicated news service rather than chart
-services. Logos use public FMP image URLs, with initials when a logo is unavailable.
+services. Logos use LogoKit when an optional public `VITE_LOGOKIT_API_KEY` is configured,
+otherwise public FMP image URLs; initials remain visible when an image is unavailable.
+
+### Localization and tests
+
+Translations follow the Ejada language/domain layout:
+
+```text
+src/locales/
+  en/
+    index.ts
+    shared.ts
+    auth.ts
+    stocks.ts
+    marketFeed.ts
+    heatmap.ts
+    news.ts
+    watchlist.ts
+  ar/
+    index.ts
+    ...matching domain files
+  i18n.ts
+  types.ts
+  LanguageProvider.tsx
+  LanguageContext.ts
+```
+
+Add messages to the owning English module and its matching Arabic module, then use
+typed dot-separated keys such as `t('stocks.details.company')`. Arabic dictionaries
+must match the English shape. `i18n.ts` resolves messages and named placeholders;
+the existing React language provider handles updates and document direction without
+introducing a second translation engine. Feature constants contain metadata, not
+parallel English/Arabic text dictionaries. Both languages retain English digits.
+
+Keep tests under `tests/`, never beside source files. For example, market page tests
+belong in `tests/features/market/pages`; use `@/` to import application modules.
+Both application source and tests are included in the TypeScript build checks.
+Run a focused file with `npm test -- tests/features/market/pages/StockDetailsPage.test.tsx`.
 
 ## AI workflow
 

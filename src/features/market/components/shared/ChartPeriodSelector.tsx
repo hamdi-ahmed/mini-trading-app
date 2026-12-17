@@ -12,7 +12,7 @@ export function ChartPeriodSelector({
 }) {
   const { t } = useLanguage()
   return (
-    <div className="chart-periods" role="group" aria-label={t('chartRange')}>
+    <div className="chart-periods" role="group" aria-label={t('stocks.chart.range')}>
       {CHART_PERIOD_OPTIONS.map(({ value, label }) => (
         <AppButton
           aria-pressed={period === value}

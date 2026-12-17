@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Instrument } from '../types/market.types'
-import { startMarketStream } from './market-stream'
+import type { Instrument } from '@/features/market/types/market.types'
+import { startMarketStream } from '@/features/market/services/market-stream'
 
 class FakeSocket {
   static instances: FakeSocket[] = []

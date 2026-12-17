@@ -35,42 +35,42 @@ export function MarketChart({
     day: 'numeric',
     year: 'numeric',
   })
-  const title = market === Market.Saudi ? t('saudiIndex') : t('usIndex')
+  const title = market === Market.Saudi ? t('stocks.saudiIndex') : t('stocks.usIndex')
 
   return (
     <section className="overview-chart" aria-labelledby="market-chart-title">
       <header className="overview-chart-header">
         <div>
-          <p className="overview-kicker">{t('marketChart')}</p>
+          <p className="overview-kicker">{t('stocks.marketChart')}</p>
           <h2 id="market-chart-title">{title}</h2>
         </div>
         <ChartPeriodSelector period={period} onChange={onPeriodChange} />
       </header>
       <p className="overview-source">
-        {market === Market.Saudi ? t('chartIllustrative') : t('chartIex')}
+        {market === Market.Saudi ? t('stocks.chart.illustrative') : t('stocks.chart.iex')}
       </p>
       <ResourceState
         className="overview-placeholder"
         loading={status === 'loading'}
         error={error}
         hasData={status === 'ready'}
-        loadingMessage={t('marketLoading')}
-        errorMessage={t('chartUnavailable')}
+        loadingMessage={t('stocks.marketLoading')}
+        errorMessage={t('stocks.chart.unavailable')}
         onRetry={onRetry}
       />
       {status === 'ready' && !last && (
-        <EmptyState className="overview-placeholder" title={t('chartEmpty')} />
+        <EmptyState className="overview-placeholder" title={t('stocks.chart.empty')} />
       )}
       {status === 'ready' && first && last && (
         <>
           <div className="chart-latest">
-            <span>{t('indexLatest')}</span>
+            <span>{t('stocks.indexLatest')}</span>
             <strong>
               <bdi>{number.format(last.close)}</bdi>
             </strong>
           </div>
           <PriceChart
-            label={`${title}: ${t('chartFirst')} ${number.format(first.close)}, ${t('chartLast')} ${number.format(last.close)}`}
+            label={`${title}: ${t('stocks.chart.first')} ${number.format(first.close)}, ${t('stocks.chart.last')} ${number.format(last.close)}`}
             points={points}
           />
           <div className="chart-dates">

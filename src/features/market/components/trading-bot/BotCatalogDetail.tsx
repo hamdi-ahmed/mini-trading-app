@@ -9,7 +9,7 @@ import { ChartPeriodSelector } from '@/features/market/components/shared/ChartPe
 import { PriceChart } from '@/features/market/components/shared/PriceChart'
 import { formatCatalogCurrency, formatCatalogNumber } from '../../utils/catalog.format'
 import { useBotCatalogDetails } from '../../hooks/useCatalogQueries'
-import { catalogBotStatus, catalogText, catalogValue } from '../../constants/catalog.translations'
+import { catalogBotStatus, catalogText, catalogValue } from '../../utils/catalog.localization'
 import type { BotChartPeriod } from '../../types/catalog.types'
 
 interface BotCatalogDetailProps {

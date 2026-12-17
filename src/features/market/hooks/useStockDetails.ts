@@ -14,8 +14,7 @@ export function useStockDetails(market: Market, symbol: string, period: ChartPer
   const company = useQuery({
     queryKey: marketQueryKeys.company(market, symbol),
     queryFn: ({ signal }) => loadCompanyDetails(authorizedRequest, market, symbol, signal),
-    staleTime:
-      market === Market.Saudi ? MARKET_QUERY_STALE_MS.saudiStocks : MARKET_QUERY_STALE_MS.company,
+    staleTime: MARKET_QUERY_STALE_MS.company,
   })
   const history = useQuery({
     queryKey: marketQueryKeys.history(market, symbol, period),

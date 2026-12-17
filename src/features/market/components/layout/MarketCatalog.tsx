@@ -8,7 +8,7 @@ import { FundCatalogList } from '../funds/FundCatalogList'
 import { MarketNewsFeed } from '../news/MarketNewsFeed'
 import { NewsMarket } from '../../types/news.types'
 import { useBotsCatalog, useFundsCatalog } from '../../hooks/useCatalogQueries'
-import { catalogText } from '../../constants/catalog.translations'
+import { catalogText } from '../../utils/catalog.localization'
 import type { MarketCatalogKind } from '../../types/catalog.types'
 import './catalog.css'
 
