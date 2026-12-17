@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { routes } from '../../../constants/routes'
 import { Brand } from '../../../components/shared/Brand'
 import { AppButton } from '../../../components/shared/AppButton'
 import { ApiError } from '../../../lib/api'
@@ -17,12 +18,31 @@ export function LoginPage() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<'credentials' | 'unavailable' | null>(null)
   const state: unknown = location.state
-  const from = state && typeof state === 'object' && 'from' in state && typeof state.from === 'string' &&
-    state.from.startsWith('/') && !state.from.startsWith('//') ? state.from : '/'
+  const from =
+    state &&
+    typeof state === 'object' &&
+    'from' in state &&
+    typeof state.from === 'string' &&
+    state.from.startsWith('/') &&
+    !state.from.startsWith('//')
+      ? state.from
+      : routes.market
 
-  if (status === 'loading') return <main className="session-state" role="status">{t('sessionLoading')}</main>
+  if (status === 'loading')
+    return (
+      <main className="session-state" role="status">
+        {t('sessionLoading')}
+      </main>
+    )
   if (status === 'unavailable') {
-    return <main className="session-state"><p role="alert">{t('sessionUnavailable')}</p><AppButton className="primary-button" onClick={retry} type="button">{t('retry')}</AppButton></main>
+    return (
+      <main className="session-state">
+        <p role="alert">{t('sessionUnavailable')}</p>
+        <AppButton className="primary-button" onClick={retry} type="button">
+          {t('retry')}
+        </AppButton>
+      </main>
+    )
   }
   if (status === 'authenticated') return <Navigate replace to={from} />
 
@@ -41,9 +61,18 @@ export function LoginPage() {
     }
   }
 
-  const notice = error === 'credentials' ? t('invalidCredentials') : error === 'unavailable' ? t('loginUnavailable')
-    : message === 'expired' ? t('sessionExpired') : message === 'invalidSession' ? t('invalidSession')
-      : message === 'signOutUnconfirmed' ? t('signOutUnconfirmed') : null
+  const notice =
+    error === 'credentials'
+      ? t('invalidCredentials')
+      : error === 'unavailable'
+        ? t('loginUnavailable')
+        : message === 'expired'
+          ? t('sessionExpired')
+          : message === 'invalidSession'
+            ? t('invalidSession')
+            : message === 'signOutUnconfirmed'
+              ? t('signOutUnconfirmed')
+              : null
 
   return (
     <main className="login-page">
@@ -54,23 +83,62 @@ export function LoginPage() {
           <h1>{t('loginHero')}</h1>
           <p>{t('loginHeroDescription')}</p>
         </div>
-        <svg aria-hidden="true" className="login-chart" viewBox="0 0 700 240" fill="none" preserveAspectRatio="none">
-          <path d="M0 200L80 175L150 188L230 120L300 145L375 70L455 96L520 48L590 70L700 10" stroke="currentColor" strokeWidth="3" />
+        <svg
+          aria-hidden="true"
+          className="login-chart"
+          viewBox="0 0 700 240"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 200L80 175L150 188L230 120L300 145L375 70L455 96L520 48L590 70L700 10"
+            stroke="currentColor"
+            strokeWidth="3"
+          />
         </svg>
       </section>
       <section className="login-content">
-        <AppButton aria-label={t('switchLanguage')} className="language-button login-language" onClick={toggleLanguage} type="button">{t('languageLabel')}</AppButton>
+        <AppButton
+          aria-label={t('switchLanguage')}
+          className="language-button login-language"
+          onClick={toggleLanguage}
+          type="button"
+        >
+          {t('languageLabel')}
+        </AppButton>
         <div className="login-card">
-          <div className="login-mobile-brand"><Brand /></div>
+          <div className="login-mobile-brand">
+            <Brand />
+          </div>
           <h2>{t('signIn')}</h2>
           <p className="login-description">{t('signInDescription')}</p>
           <form className="login-form" onSubmit={handleSubmit}>
             <label htmlFor="email">{t('email')}</label>
-            <input autoComplete="username" id="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
+            <input
+              autoComplete="username"
+              id="email"
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              type="email"
+              value={email}
+            />
             <label htmlFor="password">{t('password')}</label>
-            <input autoComplete="current-password" id="password" onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
-            {notice && <p className="form-message" role="alert">{notice}</p>}
-            <AppButton className="primary-button" disabled={pending} type="submit">{pending ? t('signingIn') : t('signIn')}</AppButton>
+            <input
+              autoComplete="current-password"
+              id="password"
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              type="password"
+              value={password}
+            />
+            {notice && (
+              <p className="form-message" role="alert">
+                {notice}
+              </p>
+            )}
+            <AppButton className="primary-button" disabled={pending} type="submit">
+              {pending ? t('signingIn') : t('signIn')}
+            </AppButton>
           </form>
         </div>
       </section>

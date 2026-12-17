@@ -5,7 +5,8 @@ import { useAuth } from '../../auth/AuthContext'
 import { SNAPSHOT_INTERVAL_MS } from '../constants/market.constants'
 import { MARKET_QUERY_STALE_MS, marketQueryKeys } from '../constants/query.constants'
 import { startMarketStream } from '../services/market-stream'
-import { loadInstruments, loadSaudiStocks, loadSnapshots } from '../services/market.service'
+import { loadInstruments, loadSnapshots } from '../services/market.service'
+import { useSaudiStocks } from './useSaudiStocks'
 import { Market } from '../types/market.types'
 import type { FeedConnection, FeedMode, Instrument, LiveQuote } from '../types/market.types'
 import { mergeLiveQuote } from '../utils/market.utils'
@@ -21,15 +22,11 @@ export function useMarketStocks(market: Market, detailSymbol?: string) {
   const [now, setNow] = useState(Date.now)
   const isUs = market === Market.US
 
-  const saudi = useQuery({
-    queryKey: marketQueryKeys.saudiStocks(),
-    queryFn: ({ signal }) => loadSaudiStocks(authorizedRequest, signal),
-    staleTime: MARKET_QUERY_STALE_MS.saudiStocks,
-    enabled: !isUs,
-  })
+  const saudi = useSaudiStocks(!isUs)
   const identity = useQuery({
     queryKey: marketQueryKeys.instruments(detailSymbol),
-    queryFn: ({ signal }) => loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined),
+    queryFn: ({ signal }) =>
+      loadInstruments(authorizedRequest, signal, detailSymbol ? [detailSymbol] : undefined),
     staleTime: MARKET_QUERY_STALE_MS.instruments,
     enabled: isUs,
   })
@@ -47,39 +44,60 @@ export function useMarketStocks(market: Market, detailSymbol?: string) {
     if (!isUs || instruments.length === 0) return
     let active = true
     const timer = setInterval(() => setNow(Date.now()), 1_000)
-    const stop = startMarketStream(authorizedRequest, instruments, {
-      onConnection: (next) => {
-        if (!active) return
-        setConnection(next)
-        if (next !== 'connected') {
-          setModes({})
-          setStreamQuotes((current) => Object.fromEntries(
-            Object.entries(current).map(([id, quote]) => [id, { ...quote, priceSource: 'snapshot' as const }]),
-          ))
-        }
+    const stop = startMarketStream(
+      authorizedRequest,
+      instruments,
+      {
+        onConnection: (next) => {
+          if (!active) return
+          setConnection(next)
+          if (next !== 'connected') {
+            setModes({})
+            setStreamQuotes((current) =>
+              Object.fromEntries(
+                Object.entries(current).map(([id, quote]) => [
+                  id,
+                  { ...quote, priceSource: 'snapshot' as const },
+                ]),
+              ),
+            )
+          }
+        },
+        onMode: (id, mode) => {
+          if (active) setModes((current) => ({ ...current, [id]: mode }))
+        },
+        onQuote: (quote) => {
+          if (active)
+            setStreamQuotes((current) => ({
+              ...current,
+              [quote.instrumentId]: mergeLiveQuote(current[quote.instrumentId], quote),
+            }))
+        },
       },
-      onMode: (id, mode) => {
-        if (active) setModes((current) => ({ ...current, [id]: mode }))
-      },
-      onQuote: (quote) => {
-        if (active) setStreamQuotes((current) => ({ ...current,
-          [quote.instrumentId]: mergeLiveQuote(current[quote.instrumentId], quote) }))
-      },
-    }, detailSymbol ? 'detail' : 'list')
-    return () => { active = false; clearInterval(timer); stop() }
+      detailSymbol ? 'detail' : 'list',
+    )
+    return () => {
+      active = false
+      clearInterval(timer)
+      stop()
+    }
   }, [authorizedRequest, instruments, isUs, detailSymbol, attempt])
 
   const quotes = useMemo(() => {
     const merged: Record<string, LiveQuote> = {}
     for (const quote of snapshots.data ?? []) merged[quote.instrumentId] = quote
-    for (const quote of Object.values(streamQuotes)) merged[quote.instrumentId] = mergeLiveQuote(merged[quote.instrumentId], quote)
+    for (const quote of Object.values(streamQuotes))
+      merged[quote.instrumentId] = mergeLiveQuote(merged[quote.instrumentId], quote)
     return merged
   }, [snapshots.data, streamQuotes])
 
   const primary = isUs ? identity : saudi
-  const error = primary.isError && !primary.data
-    ? primary.error instanceof ApiError && primary.error.status === 403 ? 'entitlement' as const : 'unavailable' as const
-    : null
+  const error =
+    primary.isError && !primary.data
+      ? primary.error instanceof ApiError && primary.error.status === 403
+        ? ('entitlement' as const)
+        : ('unavailable' as const)
+      : null
   const retry = () => {
     if (isUs) {
       if (identity.isError) void identity.refetch()
@@ -93,6 +111,17 @@ export function useMarketStocks(market: Market, detailSymbol?: string) {
     }
   }
 
-  return { loading: primary.isPending, error, refreshError: primary.isError && primary.data !== undefined, snapshotError: snapshots.isError,
-    saudiStocks: saudi.data ?? [], instruments, quotes, modes, connection, now, retry }
+  return {
+    loading: primary.isPending,
+    error,
+    refreshError: primary.isError && primary.data !== undefined,
+    snapshotError: snapshots.isError,
+    saudiStocks: saudi.data ?? [],
+    instruments,
+    quotes,
+    modes,
+    connection,
+    now,
+    retry,
+  }
 }

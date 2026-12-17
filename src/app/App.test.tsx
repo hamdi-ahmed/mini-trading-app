@@ -20,7 +20,17 @@ function renderAuthenticated() {
     retry: vi.fn(),
     authorizedRequest: vi.fn(),
   }
-  return render(<LanguageProvider><MemoryRouter><AuthContext.Provider value={value}><AppQueryProvider><App /></AppQueryProvider></AuthContext.Provider></MemoryRouter></LanguageProvider>)
+  return render(
+    <LanguageProvider>
+      <MemoryRouter>
+        <AuthContext.Provider value={value}>
+          <AppQueryProvider>
+            <App />
+          </AppQueryProvider>
+        </AuthContext.Provider>
+      </MemoryRouter>
+    </LanguageProvider>,
+  )
 }
 
 describe('application navigation', () => {
@@ -46,6 +56,9 @@ describe('application navigation', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Watchlist' }))
     expect(menu.getAttribute('aria-expanded')).toBe('false')
-    expect((screen.getByRole('button', { name: 'Trade: Not available yet' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      (screen.getByRole('button', { name: 'Trade: Not available yet' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true)
   })
 })

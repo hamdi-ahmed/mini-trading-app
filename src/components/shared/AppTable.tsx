@@ -15,16 +15,36 @@ interface AppTableProps<T> {
   containerClassName?: string
 }
 
-export function AppTable<T>({ columns, rows, rowKey, className, containerClassName }: AppTableProps<T>) {
+export function AppTable<T>({
+  columns,
+  rows,
+  rowKey,
+  className,
+  containerClassName,
+}: AppTableProps<T>) {
   return (
     <div className={containerClassName}>
       <Table className={className}>
-        <TableHeader><TableRow>{columns.map((column) => <TableHead key={column.key} scope="col">{column.label}</TableHead>)}</TableRow></TableHeader>
-        <TableBody>{rows.map((row) => (
-          <TableRow key={rowKey(row)}>
-            {columns.map((column) => <TableCell className="whitespace-normal" key={column.key}>{column.render(row)}</TableCell>)}
+        <TableHeader>
+          <TableRow>
+            {columns.map((column) => (
+              <TableHead key={column.key} scope="col">
+                {column.label}
+              </TableHead>
+            ))}
           </TableRow>
-        ))}</TableBody>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={rowKey(row)}>
+              {columns.map((column) => (
+                <TableCell className="whitespace-normal" key={column.key}>
+                  {column.render(row)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
     </div>
   )

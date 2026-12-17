@@ -1,5 +1,11 @@
 import { ApiError } from '../../../lib/api'
-import type { AuthenticatedRequest, FeedConnection, FeedMode, Instrument, LiveQuote } from '../types/market.types'
+import type {
+  AuthenticatedRequest,
+  FeedConnection,
+  FeedMode,
+  Instrument,
+  LiveQuote,
+} from '../types/market.types'
 import { parseLiveQuote } from '../utils/market.utils'
 import { createStreamTicket, marketStreamUrl } from './market.service'
 
@@ -9,7 +15,12 @@ interface StreamCallbacks {
   onQuote: (quote: LiveQuote) => void
 }
 
-export function startMarketStream(request: AuthenticatedRequest, instruments: Instrument[], callbacks: StreamCallbacks, priority: 'list' | 'detail' = 'list') {
+export function startMarketStream(
+  request: AuthenticatedRequest,
+  instruments: Instrument[],
+  callbacks: StreamCallbacks,
+  priority: 'list' | 'detail' = 'list',
+) {
   const controller = new AbortController()
   const ids = new Set(instruments.map((item) => item.id))
   let socket: WebSocket | undefined
@@ -35,7 +46,9 @@ export function startMarketStream(request: AuthenticatedRequest, instruments: In
     callbacks.onConnection(retryable ? 'reconnecting' : 'unavailable')
     if (retryable) {
       const delay = Math.min(1_000 * 2 ** attempts++, 30_000)
-      timer = setTimeout(() => { void connect() }, delay)
+      timer = setTimeout(() => {
+        void connect()
+      }, delay)
     }
   }
 
@@ -53,27 +66,47 @@ export function startMarketStream(request: AuthenticatedRequest, instruments: In
         try {
           if (typeof data !== 'string') throw new Error('Invalid stream encoding')
           const event: unknown = JSON.parse(data)
-          if (!event || typeof event !== 'object' || !('type' in event)) throw new Error('Invalid stream event')
+          if (!event || typeof event !== 'object' || !('type' in event))
+            throw new Error('Invalid stream event')
           if (event.type === 'authenticated') {
             if (authenticated) throw new Error('Duplicate authentication')
             authenticated = true
             clearTimeout(timeout)
             callbacks.onConnection('connected')
-            socket?.send(JSON.stringify({ type: 'subscriptions', subscriptions: instruments.map((item) => ({ instrumentId: item.id, priority })) }))
+            socket?.send(
+              JSON.stringify({
+                type: 'subscriptions',
+                subscriptions: instruments.map((item) => ({ instrumentId: item.id, priority })),
+              }),
+            )
             timeout = setTimeout(() => fail(true), 10_000)
             return
           }
-          if (event.type === 'error' && 'retryable' in event && typeof event.retryable === 'boolean') {
+          if (
+            event.type === 'error' &&
+            'retryable' in event &&
+            typeof event.retryable === 'boolean'
+          ) {
             fail(event.retryable)
             return
           }
           if (!authenticated) throw new Error('Stream is not authenticated')
-          if (event.type === 'subscription' && 'instrumentId' in event && typeof event.instrumentId === 'string' &&
-            ids.has(event.instrumentId) && 'mode' in event &&
-            (event.mode === 'streaming' || event.mode === 'snapshot' || event.mode === 'unsupported')) {
+          if (
+            event.type === 'subscription' &&
+            'instrumentId' in event &&
+            typeof event.instrumentId === 'string' &&
+            ids.has(event.instrumentId) &&
+            'mode' in event &&
+            (event.mode === 'streaming' ||
+              event.mode === 'snapshot' ||
+              event.mode === 'unsupported')
+          ) {
             callbacks.onMode(event.instrumentId, event.mode)
             pending.delete(event.instrumentId)
-            if (!pending.size) { clearTimeout(timeout); attempts = 0 }
+            if (!pending.size) {
+              clearTimeout(timeout)
+              attempts = 0
+            }
             return
           }
           if (event.type === 'quote' && 'quote' in event) {
@@ -90,7 +123,11 @@ export function startMarketStream(request: AuthenticatedRequest, instruments: In
       socket.onerror = () => fail(true)
       socket.onclose = (event) => fail(![1008, 4403].includes(event.code))
     } catch (error) {
-      if (!stopped) fail(error instanceof ApiError && (error.status === undefined || error.status === 429 || error.status >= 500))
+      if (!stopped)
+        fail(
+          error instanceof ApiError &&
+            (error.status === undefined || error.status === 429 || error.status >= 500),
+        )
     }
   }
 

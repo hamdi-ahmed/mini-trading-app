@@ -39,7 +39,13 @@ export async function apiRequest(path: string, init: RequestInit = {}): Promise<
   } catch {
     throw new ApiError('Backend returned invalid JSON', response.status)
   }
-  if (!body || typeof body !== 'object' || !('success' in body) || body.success !== true || !('data' in body)) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    !('success' in body) ||
+    body.success !== true ||
+    !('data' in body)
+  ) {
     throw new ApiError('Backend returned an invalid response', response.status)
   }
   return body.data

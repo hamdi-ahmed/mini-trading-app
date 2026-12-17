@@ -33,6 +33,7 @@ export interface LiveQuote {
   dayHigh?: Observation
   dayLow?: Observation
   volume?: Observation
+  tradedValue?: Observation
 }
 
 export interface SaudiStock {
@@ -42,6 +43,10 @@ export interface SaudiStock {
   price: number
   isMock: boolean
   changePercent?: number
+  volume?: number
+  value?: number
+  sector?: string
+  sectorAr?: string
 }
 
 export interface MarketListRow {
@@ -50,6 +55,10 @@ export interface MarketListRow {
   price?: number
   status: string
   changePercent?: number
+  volume?: number
+  value?: number
+  sector?: string
+  sectorAr?: string
 }
 
 export type AuthenticatedRequest = (path: string, init?: RequestInit) => Promise<unknown>
