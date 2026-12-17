@@ -3,7 +3,7 @@ import type { AuthenticatedRequest, Market } from '../types/market.types'
 import { gatewayPath } from './market.service'
 
 export type ChartPeriod = '1D' | '1W' | '1M' | '3M' | '1Y'
-export interface ChartPoint { timestamp: string; close: number }
+export interface ChartPoint { timestamp: string; close: number; open?: number; high?: number; low?: number }
 export interface NewsArticle { id: string; title: string; summary: string; source: string; publishedAt: string }
 export interface NewsDetails extends NewsArticle { market: Market; content: string[]; highlight: string }
 
@@ -25,10 +25,21 @@ export async function loadMarketChart(request: AuthenticatedRequest, market: Mar
   }
   const points = market === 'SA' ? data.points : data.bars
   if (!Array.isArray(points)) throw new Error('Invalid market chart points')
+  return parseChartPoints(points)
+}
+
+export function parseChartPoints(points: unknown[]): ChartPoint[] {
   return points.map((point: unknown): ChartPoint => {
     if (!isRecord(point) || !isTimestamp(point.timestamp) || typeof point.close !== 'number' ||
       !Number.isFinite(point.close) || point.close <= 0) throw new Error('Invalid market chart point')
-    return { timestamp: point.timestamp, close: point.close }
+    const { open, high, low, close } = point
+    if (open != null || high != null || low != null) {
+      if (typeof open !== 'number' || typeof high !== 'number' || typeof low !== 'number' ||
+        ![open, high, low].every((price) => Number.isFinite(price) && price > 0) ||
+        high < Math.max(open, close) || low > Math.min(open, close)) throw new Error('Invalid market chart OHLC')
+      return { timestamp: point.timestamp, open, high, low, close }
+    }
+    return { timestamp: point.timestamp, close }
   }).sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
 }
 
