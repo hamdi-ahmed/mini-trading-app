@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { routes } from '../../../constants/routes'
 import { Brand } from '../../../components/shared/Brand'
 import { AppButton } from '../../../components/shared/AppButton'
+import { PasswordInput } from '../../../components/shared/PasswordInput'
 import { ApiError } from '../../../lib/api'
 import { useLanguage } from '../../../locales/LanguageContext'
 import { useAuth } from '../AuthContext'
@@ -123,12 +124,11 @@ export function LoginPage() {
               value={email}
             />
             <label htmlFor="password">{t('auth.password')}</label>
-            <input
+            <PasswordInput
               autoComplete="current-password"
               id="password"
               onChange={(event) => setPassword(event.target.value)}
               required
-              type="password"
               value={password}
             />
             {notice && (

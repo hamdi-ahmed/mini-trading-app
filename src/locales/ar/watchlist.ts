@@ -1,10 +1,46 @@
-import type english from '../en/watchlist'
 import type { TranslationShape } from '../types'
+import type english from '../en/watchlist'
 
 const watchlist = {
-  description: 'تابع الأسهم التي تهمك في مكان واحد.',
-  comingSoon: 'قائمة المتابعة قريباً',
-  pending: 'ستظهر الأسهم المحفوظة هنا بعد ربط الخادم.',
+  title: 'قائمة المتابعة',
+  description: 'تابع أسهمك المفضلة في مكان واحد.',
+  addStock: 'إضافة سهم',
+  addToWatchlist: 'إضافة إلى قائمة المتابعة',
+  openSaved: 'عرض السهم المحفوظ في قائمة المتابعة',
+  openPage: 'فتح صفحة قائمة المتابعة',
+  search: 'البحث عن الأسهم',
+  searchPlaceholder: 'ابحث باسم الشركة أو رمز السهم',
+  markets: 'اختيار السوق',
+  curatedSearch: 'ابحث ضمن قوائم الأسهم السعودية والعالمية المعروضة.',
+  noResults: 'لا توجد أسهم مطابقة',
+  saved: 'محفوظ',
+  empty: 'قائمة المتابعة فارغة',
+  emptyDescription: 'أضف أسهماً لمتابعة أسعارها وأدائها بسهولة.',
+  loading: 'جارٍ تحميل قائمة المتابعة…',
+  loadError: 'تعذر تحميل قائمة المتابعة. يرجى إعادة المحاولة.',
+  quotesLoading: 'جارٍ تحميل أسعار الأسهم المحفوظة…',
+  quotesError: 'تعذر تحديث الأسعار. قد تكون الأسعار المعروضة غير محدثة.',
+  actionError: 'تعذر حفظ التغيير. يرجى إعادة المحاولة.',
+  duplicate: 'هذا السهم موجود بالفعل في قائمة المتابعة.',
+  limit: 'يمكن أن تحتوي قائمة المتابعة على 30 سهماً كحد أقصى.',
+  identityUnavailable: 'يتطلب حفظ الأسهم الأمريكية دعم الخادم لهوية السوق والأداة المالية.',
+  changed: 'تغيرت قائمة المتابعة. ألغِ الترتيب وحدّث القائمة قبل المحاولة مجدداً.',
+  added: 'تمت إضافة السهم إلى قائمة المتابعة.',
+  removed: 'تمت إزالة السهم من قائمة المتابعة.',
+  orderSaved: 'تم حفظ ترتيب قائمة المتابعة.',
+  addedOn: 'أُضيف في',
+  volume: 'الحجم',
+  manage: 'إدارة السهم',
+  remove: 'إزالة',
+  reorder: 'ترتيب السهم',
+  reorderTitle: 'ترتيب قائمة المتابعة',
+  reorderHelp:
+    'اسحب الأسهم أو استخدم أزرار النقل أو سهمي أعلى وأسفل عند تحديد مقبض الترتيب، ثم اختر تم للحفظ.',
+  moveUp: 'نقل لأعلى',
+  moveDown: 'نقل لأسفل',
+  cancel: 'إلغاء',
+  done: 'تم',
+  saving: 'جارٍ الحفظ…',
 } as const satisfies TranslationShape<typeof english>
 
 export default watchlist

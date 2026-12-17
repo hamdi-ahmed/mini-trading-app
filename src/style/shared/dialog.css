@@ -1,0 +1,32 @@
+.app-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(85svh, 800px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: 0 24px 64px rgb(24 33 43 / 20%);
+}
+.app-dialog::backdrop {
+  background: rgb(24 33 43 / 45%);
+}
+.app-dialog-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.app-dialog-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+}

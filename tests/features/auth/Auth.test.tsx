@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { MemoryRouter } from 'react-router'
 import { AppButton } from '@/components/shared/AppButton'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,9 @@ import { AppQueryProvider } from '@/app/AppQueryProvider'
 import { LanguageProvider } from '@/locales/LanguageProvider'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { useAuth } from '@/features/auth/AuthContext'
+import { apiUrl } from '@/lib/api'
+import { ENDPOINTS } from '@/constants/endpoints'
+import { useSaudiStocks } from '@/features/market/hooks/useSaudiStocks'
 
 const user = { id: 'user-1', email: 'demo@example.com', firstName: 'Demo', lastName: 'User' }
 const tokens = {
@@ -76,6 +79,64 @@ afterEach(() => {
 })
 
 describe('authentication', () => {
+  it('keeps one pending cached read through StrictMode startup without aborting it', async () => {
+    sessionStorage.setItem(
+      'afaq.auth.session',
+      JSON.stringify({
+        ...tokens,
+        expiresAt: Date.now() + 60_000,
+        user,
+      }),
+    )
+    let complete: (value: Response) => void = () => {
+      throw new Error('Request not started')
+    }
+    const signals: (AbortSignal | null | undefined)[] = []
+    const fetchMock = vi.fn((_url: string, init: RequestInit) => {
+      signals.push(init.signal)
+      return new Promise<Response>((resolve) => {
+        complete = resolve
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    function CacheProbe() {
+      const { data } = useSaudiStocks()
+      return <p>Stocks: {data?.length ?? 'loading'}</p>
+    }
+    render(
+      <StrictMode>
+        <AuthProvider>
+          <AppQueryProvider>
+            <CacheProbe />
+          </AppQueryProvider>
+        </AuthProvider>
+      </StrictMode>,
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(signals[0]?.aborted).toBe(false)
+    complete(response([]))
+    expect(await screen.findByText('Stocks: 0')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('toggles password visibility without changing its value or submitting the form', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderApp('/login')
+    const password = await screen.findByLabelText<HTMLInputElement>('Password')
+    fireEvent.change(password, { target: { value: 'sample-password' } })
+    expect(password.type).toBe('password')
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(password.type).toBe('text')
+    expect(password.value).toBe('sample-password')
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(password.type).toBe('password')
+    expect(password.value).toBe('sample-password')
+    expect(fetchMock).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Arabic' }))
+    expect(screen.getByRole('button', { name: 'إظهار كلمة المرور' })).toBeTruthy()
+  })
+
   it('protects routes, reports invalid credentials and returns to the requested page after login', async () => {
     const fetchMock = vi
       .fn()
@@ -97,7 +158,9 @@ describe('authentication', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'correct-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByRole('heading', { name: 'Watchlist' })).toBeTruthy()
-    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/login')).toHaveLength(2)
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === apiUrl(ENDPOINTS.auth.login)),
+    ).toHaveLength(2)
     expect(sessionStorage.getItem('afaq.auth.session')).toContain('access-token')
   })
 
@@ -113,7 +176,7 @@ describe('authentication', () => {
     renderApp()
 
     expect(await screen.findByRole('heading', { name: 'Explore the markets' })).toBeTruthy()
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/auth/refresh')
+    expect(fetchMock.mock.calls[0][0]).toBe(apiUrl(ENDPOINTS.auth.refresh))
     expect(sessionStorage.getItem('afaq.auth.session')).toContain('renewed-token')
   })
 
@@ -150,7 +213,9 @@ describe('authentication', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('heading', { name: 'Explore the markets' })).toBeTruthy()
-    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(2)
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === apiUrl(ENDPOINTS.auth.refresh)),
+    ).toHaveLength(2)
   })
 
   it('shares a refresh when concurrent authenticated requests are rejected', async () => {
@@ -174,7 +239,9 @@ describe('authentication', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Load watchlist' }))
     expect(await screen.findByText('Loaded')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledTimes(5)
-    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/v1/auth/refresh')).toHaveLength(1)
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === apiUrl(ENDPOINTS.auth.refresh)),
+    ).toHaveLength(1)
     expect((fetchMock.mock.calls[4][1].headers as Headers).get('Authorization')).toBe(
       'Bearer renewed-token',
     )
@@ -282,9 +349,12 @@ describe('authentication', () => {
     const requestResponse = new Promise<Response>((resolve) => {
       resolveRequest = resolve
     })
-    const fetchMock = vi.fn((url: string) =>
-      url.endsWith('/logout') ? Promise.resolve(response({ message: 'ok' })) : requestResponse,
-    )
+    const signals: (AbortSignal | null | undefined)[] = []
+    const fetchMock = vi.fn((url: string, init: RequestInit) => {
+      if (url.endsWith('/logout')) return Promise.resolve(response({ message: 'ok' }))
+      signals.push(init.signal)
+      return requestResponse
+    })
     vi.stubGlobal('fetch', fetchMock)
     render(
       <AuthProvider>
@@ -294,6 +364,8 @@ describe('authentication', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Load watchlist' }))
     fireEvent.click(screen.getByRole('button', { name: 'Sign out locally' }))
+    expect(signals).toHaveLength(2)
+    expect(signals.every((signal) => signal?.aborted)).toBe(true)
     resolveRequest(response(null, 401))
     expect(await screen.findByText('Failed')).toBeTruthy()
     expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/refresh'))).toBe(false)

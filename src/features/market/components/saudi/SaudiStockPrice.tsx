@@ -8,7 +8,6 @@ import { StockQuote } from '../shared/StockQuote'
 export function SaudiStockPrice({ symbol, company }: { symbol: string; company?: CompanyDetails }) {
   const { t, language } = useLanguage()
   const formatter = marketCurrencyFormatter(language, Market.Saudi)
-  if (!company) return null
   const {
     name,
     nameAr,
@@ -26,18 +25,18 @@ export function SaudiStockPrice({ symbol, company }: { symbol: string; company?:
     volume,
     bid,
     ask,
-  } = company
+  } = company ?? {}
   return (
     <StockQuote
       market={Market.Saudi}
       symbol={symbol}
       name={(language === 'ar' ? (nameAr ?? name) : name) ?? symbol}
-      exchange={`${exchange ?? t('stocks.saudiMarket')} · ${t(isMock ? 'marketFeed.illustrative' : isDelayed ? 'marketFeed.delayed' : 'marketFeed.snapshot')}`}
+      exchange={`${exchange ?? t('stocks.saudiMarket')}${company ? ` · ${t(isMock ? 'marketFeed.illustrative' : isDelayed ? 'marketFeed.delayed' : 'marketFeed.snapshot')}` : ''}`}
       sector={language === 'ar' ? (sectorAr ?? sector) : sector}
       price={price === undefined ? undefined : formatter.format(price)}
       change={changePercent}
       currency="SAR"
-      source={t(saudiSourceKey(company))}
+      source={t(company ? saudiSourceKey(company) : 'shared.noData')}
       values={{ open: dayOpen, low: dayLow, high: dayHigh, volume, bid, ask }}
     >
       {priceAsOf && (

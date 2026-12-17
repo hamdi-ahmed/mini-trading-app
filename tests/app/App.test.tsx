@@ -55,7 +55,9 @@ describe('application navigation', () => {
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, left: 0, behavior: 'instant' })
     scrollTo.mockClear()
 
-    fireEvent.click(screen.getByRole('link', { name: 'Watchlist' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watchlist' }))
+    expect(scrollTo).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('link', { name: 'Open watchlist page' }))
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, left: 0, behavior: 'instant' })
     view.unmount()
     expect(window.history.scrollRestoration).toBe(previousScrollRestoration)
@@ -74,7 +76,8 @@ describe('application navigation', () => {
     expect(document.documentElement.lang).toBe('ar')
     expect(screen.getByRole('heading', { name: 'استكشف الأسواق' })).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('link', { name: 'قائمة المتابعة' }))
+    fireEvent.click(screen.getByRole('button', { name: 'قائمة المتابعة' }))
+    fireEvent.click(screen.getByRole('link', { name: 'فتح صفحة قائمة المتابعة' }))
     expect(screen.getByRole('heading', { name: 'قائمة المتابعة' })).toBeTruthy()
     expect(document.documentElement.dir).toBe('rtl')
   })
@@ -86,7 +89,7 @@ describe('application navigation', () => {
     fireEvent.click(menu)
     expect(menu.getAttribute('aria-expanded')).toBe('true')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Watchlist' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Watchlist' }))
     expect(menu.getAttribute('aria-expanded')).toBe('false')
     expect(
       (screen.getByRole('button', { name: 'Trade: Not available yet' }) as HTMLButtonElement)
