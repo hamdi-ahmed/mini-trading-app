@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
+import { AppButton } from '../../components/shared/AppButton'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../app/App'
 import { LanguageProvider } from '../../locales/LanguageProvider'
@@ -20,10 +21,10 @@ function renderApp(path = '/') {
 function RequestTester() {
   const { status, authorizedRequest, signOut } = useAuth()
   const [result, setResult] = useState('')
-  return <><button disabled={status !== 'authenticated'} onClick={() => {
+  return <><AppButton disabled={status !== 'authenticated'} onClick={() => {
     Promise.all([authorizedRequest('/v1/watchlists'), authorizedRequest('/v1/watchlists')])
       .then(() => setResult('Loaded'), () => setResult('Failed'))
-  }} type="button">Load watchlist</button><button onClick={() => void signOut()} type="button">Sign out locally</button><span>{result}</span></>
+  }} type="button">Load watchlist</AppButton><AppButton onClick={() => void signOut()} type="button">Sign out locally</AppButton><span>{result}</span></>
 }
 
 beforeEach(() => {

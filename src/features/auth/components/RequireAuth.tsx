@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { AppButton } from '../../../components/shared/AppButton'
 import { useLanguage } from '../../../locales/LanguageContext'
 import { useAuth } from '../AuthContext'
 
@@ -12,7 +13,7 @@ export function RequireAuth() {
     return (
       <main className="session-state">
         <p role="alert">{t('sessionUnavailable')}</p>
-        <button className="primary-button" onClick={retry} type="button">{t('retry')}</button>
+        <AppButton className="primary-button" onClick={retry} type="button">{t('retry')}</AppButton>
       </main>
     )
   }

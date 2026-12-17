@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../../features/auth/AuthContext'
 import { useLanguage } from '../../locales/LanguageContext'
+import { AppButton } from '../shared/AppButton'
 import { Brand } from '../shared/Brand'
 import { navigationItems, quickActions } from './navigation.constants'
 
@@ -31,7 +32,7 @@ export function AppLayout() {
       <header className="app-header">
         <div className="header-start">
           <Brand />
-          <button
+          <AppButton
             aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
             aria-label={t('navigationMenu')}
@@ -40,29 +41,29 @@ export function AppLayout() {
             type="button"
           >
             {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
-          </button>
+          </AppButton>
           <nav aria-label={t('mainNavigation')} className="desktop-navigation">
             {navigationItems.map(({ label, to }) => to ? (
               <NavLink className="top-link" end key={label} to={to}>{t(label)}</NavLink>
             ) : (
-              <button className="top-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</button>
+              <AppButton className="top-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</AppButton>
             ))}
           </nav>
         </div>
         <div className="header-actions">
-          <button aria-label={`${t('search')}: ${t('unavailable')}`} className="search-placeholder" disabled title={t('unavailable')} type="button">
+          <AppButton aria-label={`${t('search')}: ${t('unavailable')}`} className="search-placeholder" disabled title={t('unavailable')} type="button">
             <Search size={17} aria-hidden="true" /><span>{t('search')}</span>
-          </button>
-          <button aria-label={t('switchLanguage')} className="language-button" onClick={toggleLanguage} type="button">{t('languageLabel')}</button>
-          <button aria-label={`${t('notifications')}: ${t('unavailable')}`} className="icon-button" disabled title={t('unavailable')} type="button"><Bell size={19} aria-hidden="true" /></button>
-          <button aria-label={`${t('profile')}: ${t('unavailable')}`} className="icon-button profile-button" disabled title={t('unavailable')} type="button"><UserRound size={19} aria-hidden="true" /></button>
-          <button className="sign-out-button" disabled={signingOut} onClick={handleSignOut} type="button">{t('signOut')}</button>
+          </AppButton>
+          <AppButton aria-label={t('switchLanguage')} className="language-button" onClick={toggleLanguage} type="button">{t('languageLabel')}</AppButton>
+          <AppButton aria-label={`${t('notifications')}: ${t('unavailable')}`} className="icon-button" disabled title={t('unavailable')} type="button"><Bell size={19} aria-hidden="true" /></AppButton>
+          <AppButton aria-label={`${t('profile')}: ${t('unavailable')}`} className="icon-button profile-button" disabled title={t('unavailable')} type="button"><UserRound size={19} aria-hidden="true" /></AppButton>
+          <AppButton className="sign-out-button" disabled={signingOut} onClick={handleSignOut} type="button">{t('signOut')}</AppButton>
         </div>
         <nav aria-label={t('mainNavigation')} className="mobile-navigation" hidden={!menuOpen} id="mobile-navigation">
           {navigationItems.map(({ label, to }) => to ? (
             <NavLink className="mobile-link" end key={label} onClick={() => setMenuOpen(false)} to={to}>{t(label)}</NavLink>
           ) : (
-            <button className="mobile-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</button>
+            <AppButton className="mobile-link" disabled key={label} title={t('unavailable')} type="button">{t(label)}</AppButton>
           ))}
         </nav>
       </header>
@@ -75,9 +76,9 @@ export function AppLayout() {
               <Icon size={20} aria-hidden="true" /><span>{t(label)}</span>
             </NavLink>
           ) : (
-            <button aria-label={`${t(label)}: ${t('unavailable')}`} className="quick-action" disabled key={label} title={t('unavailable')} type="button">
+            <AppButton aria-label={`${t(label)}: ${t('unavailable')}`} className="quick-action" disabled key={label} title={t('unavailable')} type="button">
               <Icon size={20} aria-hidden="true" /><span>{t(label)}</span>
-            </button>
+            </AppButton>
           ))}
         </aside>
       </div>
