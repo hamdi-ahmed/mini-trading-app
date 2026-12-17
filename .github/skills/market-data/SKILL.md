@@ -14,3 +14,10 @@ description: Integrate or review stock prices, charts, watchlists, and market da
    identity rules before supporting additional markets or instrument types.
 5. Handle authorization, unavailable feeds, stale data and reconnects explicitly.
    Test subscription cleanup and state changes without exposing provider credentials.
+6. Cache authenticated REST queries with React Query and typed, feature-owned keys.
+   Scope caches to an authentication session, choose stale times for the data source,
+   and show refetch errors even when previously cached data remains visible.
+7. Keep live streams separate from cached snapshots. Preserve observation ordering
+   and never label cached, disconnected, stale or closed-session observations as live.
+8. Reuse shared market and chart-period values, typed contracts, formatting utilities,
+   components and hooks. Localize labels and dates in English and Arabic, including RTL.
