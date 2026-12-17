@@ -1,0 +1,38 @@
+.toast-list {
+  position: fixed;
+  inset-block-start: 80px;
+  inset-inline-end: 16px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  width: min(400px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.app-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--positive);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 8px 32px rgb(24 33 43 / 15%);
+  pointer-events: auto;
+}
+.app-toast > svg {
+  flex-shrink: 0;
+  color: var(--positive);
+}
+.app-toast--error {
+  border-inline-start-color: var(--negative);
+}
+.app-toast--error > svg {
+  color: var(--negative);
+}
+.app-toast p {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+}

@@ -12,7 +12,7 @@ export function useMarketOverview(market: Market) {
   const [period, setPeriod] = useState<ChartPeriod>(ChartPeriod.Month)
   const chart = useQuery({
     queryKey: marketQueryKeys.chart(market, period),
-    queryFn: ({ signal }) => loadMarketChart(authorizedRequest, market, period, signal),
+    queryFn: () => loadMarketChart(authorizedRequest, market, period),
     staleTime: MARKET_QUERY_STALE_MS.history,
   })
   const news = useMarketNews(market)

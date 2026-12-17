@@ -3,6 +3,13 @@ import type { ChartPeriod } from '../features/market/types/chart.types'
 import type { Market } from '../features/market/types/market.types'
 import type { NewsMarket } from '../features/market/types/news.types'
 
+export const watchlistQueryKeys = {
+  all: ['watchlist'] as const,
+  list: () => ['watchlist', 'list'] as const,
+  quotes: () => ['watchlist', 'quotes'] as const,
+  capabilities: () => ['watchlist', 'capabilities'] as const,
+}
+
 export const marketQueryKeys = {
   saudiStocks: () => ['market', 'saudi-stocks'] as const,
   instruments: (symbol?: string) => ['market', 'instruments', symbol ?? 'list'] as const,

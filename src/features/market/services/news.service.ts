@@ -60,7 +60,7 @@ export async function loadMarketNews(
   request: AuthenticatedRequest,
   market: NewsMarket,
   language: Language,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ) {
   const params = new URLSearchParams({ market, lang: language, limit: '6' })
   const data = await request(`${ENDPOINTS.news.list}?${params}`, { signal })
@@ -72,7 +72,7 @@ export async function loadNewsDetails(
   request: AuthenticatedRequest,
   id: string,
   language: Language,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<NewsDetails> {
   const data = await request(
     `${ENDPOINTS.news.details(id)}?${new URLSearchParams({ lang: language })}`,

@@ -7,6 +7,7 @@ import type { Market } from '../../types/market.types'
 import type { QuoteMetrics as QuoteMetricsValues } from '../../types/stock-details.types'
 import { getLocale } from '../../utils/format.utils'
 import { QuoteMetrics } from './QuoteMetrics'
+import { WatchlistButton } from '@/features/watchlist/components/WatchlistButton'
 
 export function StockQuote({
   market,
@@ -59,7 +60,8 @@ export function StockQuote({
               {status}
             </div>
           </div>
-          <div className="stock-details-hero__actions" aria-label={t('stocks.details.browseOnly')}>
+          <div className="stock-details-hero__actions">
+            <WatchlistButton market={market} symbol={symbol} />
             <AppButton
               disabled
               title={t('stocks.details.browseOnly')}

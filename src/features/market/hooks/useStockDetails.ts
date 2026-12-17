@@ -13,17 +13,17 @@ export function useStockDetails(market: Market, symbol: string, period: ChartPer
   const { authorizedRequest } = useAuth()
   const company = useQuery({
     queryKey: marketQueryKeys.company(market, symbol),
-    queryFn: ({ signal }) => loadCompanyDetails(authorizedRequest, market, symbol, signal),
+    queryFn: () => loadCompanyDetails(authorizedRequest, market, symbol),
     staleTime: MARKET_QUERY_STALE_MS.company,
   })
   const history = useQuery({
     queryKey: marketQueryKeys.history(market, symbol, period),
-    queryFn: ({ signal }) => loadStockHistory(authorizedRequest, market, symbol, period, signal),
+    queryFn: () => loadStockHistory(authorizedRequest, market, symbol, period),
     staleTime: MARKET_QUERY_STALE_MS.history,
   })
   const trades = useQuery({
     queryKey: marketQueryKeys.trades(market, symbol),
-    queryFn: ({ signal }) => loadStockTrades(authorizedRequest, market, symbol, signal),
+    queryFn: () => loadStockTrades(authorizedRequest, market, symbol),
     staleTime: MARKET_QUERY_STALE_MS.trades,
   })
   return { company, history, trades }

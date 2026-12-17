@@ -8,16 +8,27 @@ import type { CompanyDetails, StockTrade } from '../types/stock-details.types'
 import { parseChartPoints } from './overview.service'
 import { loadSaudiCompany } from './sahmk.service'
 import { optionalNumber, optionalText } from '../utils/stockDetails.validation'
+import { ApiError } from '@/lib/api'
+
+const fundamentalsCooldowns = new WeakMap<AuthenticatedRequest, ApiError>()
 
 export async function loadCompanyDetails(
   request: AuthenticatedRequest,
   market: Market,
   symbol: string,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<CompanyDetails> {
   if (market === Market.Saudi) return loadSaudiCompany(request, symbol, signal)
+  const limited = fundamentalsCooldowns.get(request)
+  if (limited?.retryAt && limited.retryAt > Date.now()) throw limited
   const path = `${ENDPOINTS.feed.fundamentals()}?${new URLSearchParams({ market, symbol })}`
-  const data = await request(path, { signal })
+  let data: unknown
+  try {
+    data = await request(path, { signal })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 429) fundamentalsCooldowns.set(request, error)
+    throw error
+  }
   if (
     !isRecord(data) ||
     data.market !== market ||
@@ -78,7 +89,7 @@ export async function loadStockHistory(
   market: Market,
   symbol: string,
   period: ChartPeriod,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ) {
   const interval = CHART_INTERVALS[period]
   const params = new URLSearchParams({ market, symbol, period, interval })
@@ -104,7 +115,7 @@ export async function loadStockTrades(
   request: AuthenticatedRequest,
   market: Market,
   symbol: string,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<StockTrade[]> {
   const path =
     market === Market.Saudi

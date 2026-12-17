@@ -52,6 +52,8 @@ const stocks = {
     company: 'Company overview',
     fmp: 'Company fundamentals from FMP, where available.',
     companyUnavailable: 'Company information is unavailable.',
+    fundamentalsLimited:
+      'FMP has reached its provider rate limit. Company fundamentals are temporarily unavailable. Please wait before retrying.',
     noDescription: 'No company description is available.',
     partialFundamentals: 'Some FMP fundamentals are unavailable.',
     sector: 'Sector',

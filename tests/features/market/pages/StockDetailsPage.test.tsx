@@ -7,6 +7,7 @@ import { AppQueryProvider } from '@/app/AppQueryProvider'
 import { AuthContext } from '@/features/auth/AuthContext'
 import { StockDetailsPage } from '@/features/market/pages/StockDetailsPage'
 import type { AuthenticatedRequest } from '@/features/market/types/market.types'
+import { SideMenuProvider } from '@/components/layout/SideMenuProvider'
 
 const bar = { timestamp: '2026-01-02T00:00:00Z', open: 100, high: 105, low: 98, close: 101 }
 
@@ -26,9 +27,11 @@ function renderDetails(request: AuthenticatedRequest, path: string) {
       <MemoryRouter initialEntries={[path]}>
         <AuthContext.Provider value={auth}>
           <AppQueryProvider>
-            <Routes>
-              <Route path="/stocks/:market/:symbol" element={<StockDetailsPage />} />
-            </Routes>
+            <SideMenuProvider>
+              <Routes>
+                <Route path="/stocks/:market/:symbol" element={<StockDetailsPage />} />
+              </Routes>
+            </SideMenuProvider>
           </AppQueryProvider>
         </AuthContext.Provider>
       </MemoryRouter>

@@ -15,6 +15,13 @@ export const ENDPOINTS = {
     refresh: '/v1/auth/refresh',
     logout: '/v1/auth/logout',
   },
+  watchlist: {
+    list: '/v1/watchlists',
+    quotes: '/v1/watchlists/quotes',
+    symbols: '/v1/watchlists/symbols',
+    symbol: (symbol: string) => `/v1/watchlists/symbols/${segment(symbol)}`,
+    reorder: '/v1/watchlists/reorder',
+  },
   market: {
     quotes: '/v1/market/quotes/batch',
     chart: '/v1/market/charts',
@@ -27,6 +34,7 @@ export const ENDPOINTS = {
     company: (symbol: string) => `/v1/sahmk/company/${segment(symbol)}`,
   },
   feed: {
+    capabilities: () => `${marketGatewayPath()}/capabilities`,
     instruments: () => `${marketGatewayPath()}/instruments/resolve`,
     snapshots: () => `${marketGatewayPath()}/snapshots`,
     tickets: () => `${marketGatewayPath()}/stream-sessions`,

@@ -60,6 +60,7 @@ export function useMarketRows(market: Market) {
   return {
     ...state,
     connection,
+    instruments,
     rows,
   }
 }

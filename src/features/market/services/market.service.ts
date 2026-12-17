@@ -1,18 +1,18 @@
-import { BASE_URL } from '@/constants/AppEnvironments'
+import { apiUrl } from '@/lib/api'
 import { SAUDI_SYMBOLS, US_SYMBOLS } from '../constants/market.constants'
 import { ENDPOINTS } from '../../../constants/endpoints'
 import { Market } from '../types/market.types'
 import type { AuthenticatedRequest, Instrument } from '../types/market.types'
 import { parseInstruments, parseLiveQuote, parseSaudiStocks } from '../utils/market.utils'
 
-export async function loadSaudiStocks(request: AuthenticatedRequest, signal: AbortSignal) {
+export async function loadSaudiStocks(request: AuthenticatedRequest, signal?: AbortSignal) {
   const params = new URLSearchParams({ market: Market.Saudi, symbols: SAUDI_SYMBOLS.join(',') })
   return parseSaudiStocks(await request(`${ENDPOINTS.market.quotes}?${params}`, { signal }))
 }
 
 export async function loadInstruments(
   request: AuthenticatedRequest,
-  signal: AbortSignal,
+  signal?: AbortSignal,
   symbols: readonly string[] = US_SYMBOLS,
 ) {
   const instruments = parseInstruments(
@@ -36,7 +36,7 @@ export async function loadInstruments(
 export async function loadSnapshots(
   request: AuthenticatedRequest,
   instruments: Instrument[],
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ) {
   const data = await request(ENDPOINTS.feed.snapshots(), {
     method: 'POST',
@@ -70,12 +70,7 @@ export async function createStreamTicket(request: AuthenticatedRequest, signal: 
 }
 
 export function marketStreamUrl() {
-  const base = BASE_URL
-  if (!/^\/(?!\/)[a-zA-Z0-9/_-]*$/.test(base)) throw new Error('Invalid API base path')
-  const url = new URL(
-    `${base.replace(/\/$/, '')}${ENDPOINTS.feed.stream()}`,
-    window.location.origin,
-  )
+  const url = new URL(apiUrl(ENDPOINTS.feed.stream()), window.location.origin)
   if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') {
     throw new Error('Market stream requires HTTPS')
   }
