@@ -2,13 +2,12 @@ import { Link } from 'react-router'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { useLanguage } from '../../../locales/LanguageContext'
 import type { Market, MarketListRow } from '../types/market.types'
+import { getLocale, marketCurrencyFormatter } from '../utils/format.utils'
 
 export function MarketMovers({ market, rows }: { market: Market; rows: MarketListRow[] }) {
   const { t, language } = useLanguage()
-  const number = new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', { maximumFractionDigits: 2 })
-  const currency = new Intl.NumberFormat(language === 'ar' ? 'ar-SA' : 'en-US', {
-    style: 'currency', currency: market === 'SA' ? 'SAR' : 'USD', maximumFractionDigits: 2,
-  })
+  const number = new Intl.NumberFormat(getLocale(language), { maximumFractionDigits: 2 })
+  const currency = marketCurrencyFormatter(language, market)
   const movers = rows.filter((row): row is MarketListRow & { changePercent: number } => row.changePercent !== undefined)
   const groups = [
     { title: t('topGainers'), rows: movers.filter((row) => row.changePercent > 0).sort((a, b) => b.changePercent - a.changePercent) },

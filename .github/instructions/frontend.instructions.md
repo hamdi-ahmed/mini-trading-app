@@ -18,3 +18,14 @@ applyTo: "src/**/*.{ts,tsx,css}"
 - Display source and connection status accurately for prices, charts and heatmaps.
 - Keep loading, empty, error and success states distinguishable and actionable.
 - Preserve hook ordering and clean up subscriptions, timers and requests.
+- Call hooks before derived values and handlers, and destructure objects and state
+  when it improves readability; do not force destructuring where it obscures intent.
+- Keep components and types in PascalCase and hooks, variables, functions and utilities
+  in camelCase. Place feature-specific constants, types, hooks and utilities with
+  their feature. Extract shared code when it removes meaningful duplication.
+- Use shared typed enum-like values for recurring domain choices and avoid duplicated
+  literals. Keep TypeScript compatible with the project's erasable-syntax setting.
+- Provide clear English and Arabic translations for user-visible states, labels and
+  accessible names. Format dates and numbers for the selected locale.
+- Use React Query for reusable server state with stable typed keys and session isolation.
+  Choose freshness for each source and expose failed refreshes alongside cached data.
