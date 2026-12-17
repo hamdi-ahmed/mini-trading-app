@@ -67,6 +67,7 @@ function RequestTester() {
 
 beforeEach(() => {
   sessionStorage.clear()
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 afterEach(() => {
