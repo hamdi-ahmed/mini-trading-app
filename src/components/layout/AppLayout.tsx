@@ -1,13 +1,29 @@
 import { Bell, Menu, Search, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { useAuth } from '../../features/auth/AuthContext'
 import { useLanguage } from '../../locales/LanguageContext'
 import { Brand } from '../shared/Brand'
 import { navigationItems, quickActions } from './navigation.constants'
 
 export function AppLayout() {
   const { t, toggleLanguage } = useLanguage()
+  const { signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState(false)
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    setSignOutError(false)
+    try {
+      await signOut()
+    } catch {
+      setSignOutError(true)
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   return (
     <div className="app-shell">
@@ -40,6 +56,7 @@ export function AppLayout() {
           <button aria-label={t('switchLanguage')} className="language-button" onClick={toggleLanguage} type="button">{t('languageLabel')}</button>
           <button aria-label={`${t('notifications')}: ${t('unavailable')}`} className="icon-button" disabled title={t('unavailable')} type="button"><Bell size={19} aria-hidden="true" /></button>
           <button aria-label={`${t('profile')}: ${t('unavailable')}`} className="icon-button profile-button" disabled title={t('unavailable')} type="button"><UserRound size={19} aria-hidden="true" /></button>
+          <button className="sign-out-button" disabled={signingOut} onClick={handleSignOut} type="button">{t('signOut')}</button>
         </div>
         <nav aria-label={t('mainNavigation')} className="mobile-navigation" hidden={!menuOpen} id="mobile-navigation">
           {navigationItems.map(({ label, to }) => to ? (
@@ -50,6 +67,7 @@ export function AppLayout() {
         </nav>
       </header>
       <div className="app-body">
+        {signOutError && <p className="sign-out-error" role="alert">{t('signOutError')}</p>}
         <main id="main-content" tabIndex={-1}><Outlet /></main>
         <aside aria-label={t('quickActions')} className="quick-actions">
           {quickActions.map(({ label, icon: Icon, to }) => to ? (
