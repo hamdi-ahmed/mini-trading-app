@@ -15,6 +15,7 @@ Requirements: npm and Node.js 22.22.2+ (22.x), 24.15+ (24.x), or 26+.
    cp .env.example .env.local
    npm run dev
    ```
+
    login: email:john.doe@example.com password: Password123!
 
 2. Open the URL printed by Vite and sign in with an account on the deployed
@@ -78,7 +79,7 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
   scrolls within the available space. On smaller screens they stack at natural heights.
   The navigation menu toggle appears only on mobile/tablet layouts, not beside the
   desktop navigation.
-- The sector marquee remains visible across authenticated
+- The navigation bar's sector marquee remains visible across authenticated
   pages. It uses the curated Saudi demo sectors and shares the Saudi quote cache
   rather than opening another live subscription. It pauses on hover/focus, supports
   a pause control, respects reduced motion and mirrors its motion for RTL.
@@ -121,7 +122,15 @@ Use `npm run format` to apply Prettier and `npm run format:check` to verify form
 - Saudi watchlist quotes retain their actual source label (the demo backend
   currently returns illustrative quotes). US quotes require saved instrument
   identity and use the existing Alpaca IEX integration, never demo US prices.
-  The deployed gateway currently reports `savedItemIdentity: false`; the app explains why US additions are blocked until the backend supports them.
+  US additions use the gateway's watchlist-specific `watchlistIdentity` capability,
+  falling back to `savedItemIdentity` only when that flag is absent. A supported
+  backend must persist and return the selected canonical instrument identity.
+  Older servers that report no support remain explicitly blocked; update or restart
+  the backend to enable the new contract. Legacy US entries without identity explain
+  how to remove and re-add the stock to enable prices.
+- Watchlist rows separate company information from price, volume and source details
+  so long names remain readable in narrow panels. Dates, labels and controls support
+  English and Arabic/RTL.
 - Password fields have accessible show/hide controls with English/Arabic labels.
   Stock-details trades use their natural height; news appears below in a full-width,
   responsive horizontal grid rather than a tall side column.
@@ -156,7 +165,6 @@ or disconnected prices are not labeled as live.
 
 ## Planned scope
 
-- A backend-persisted stock watchlist.
 - Full-exchange stock-universe coverage and a licensed Saudi data source.
 - Trading and bot controls where supported by the backend.
 

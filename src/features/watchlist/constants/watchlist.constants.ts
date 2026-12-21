@@ -7,5 +7,6 @@ export const WATCHLIST_ERROR_KEYS: Record<WatchlistErrorCode, TranslationKey> = 
   duplicate: 'watchlist.duplicate',
   limit: 'watchlist.limit',
   identityUnavailable: 'watchlist.identityUnavailable',
+  reselectStock: 'watchlist.reselectStock',
   changed: 'watchlist.changed',
 }

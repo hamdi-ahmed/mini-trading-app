@@ -29,4 +29,5 @@ export interface WatchlistQuote {
   isMock?: boolean
 }
 
-export type WatchlistErrorCode = 'duplicate' | 'limit' | 'identityUnavailable' | 'changed'
+export type WatchlistErrorCode =
+  'duplicate' | 'limit' | 'identityUnavailable' | 'reselectStock' | 'changed'
