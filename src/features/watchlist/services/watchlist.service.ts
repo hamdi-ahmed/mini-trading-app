@@ -21,13 +21,18 @@ export async function loadWatchlistQuotes(request: AuthenticatedRequest, signal?
   return parseWatchlistQuotes(await request(ENDPOINTS.watchlist.quotes, { signal }))
 }
 
-export async function loadSavedIdentitySupport(
+export async function loadWatchlistIdentitySupport(
   request: AuthenticatedRequest,
   signal?: AbortSignal,
 ) {
   const data = await request(ENDPOINTS.feed.capabilities(), { signal })
   if (!isRecord(data) || typeof data.savedItemIdentity !== 'boolean')
     throw new Error('Invalid gateway capabilities')
+  if ('watchlistIdentity' in data) {
+    if (typeof data.watchlistIdentity !== 'boolean')
+      throw new Error('Invalid watchlist capabilities')
+    return data.watchlistIdentity
+  }
   return data.savedItemIdentity
 }
 
@@ -50,9 +55,9 @@ export async function addWatchlistItem(
   if (
     item.symbol !== symbol ||
     item.market !== market ||
-    (market === Market.US && item.instrument?.id !== instrument?.id)
+    (market === Market.US && (!item.instrument || item.instrument.id !== instrument?.id))
   ) {
-    throw new Error('Backend did not preserve watchlist identity')
+    throw new WatchlistError('reselectStock')
   }
   return item
 }

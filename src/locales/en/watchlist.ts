@@ -2,7 +2,7 @@ import type { LocalizationDictionary } from '../types'
 
 const watchlist = {
   title: 'Watchlist',
-  description: 'Keep the stocks you follow in one place.',
+  description: 'Follow your stocks and market moves.',
   addStock: 'Add stock',
   addToWatchlist: 'Add to watchlist',
   openSaved: 'Open saved stock in watchlist',
@@ -23,13 +23,16 @@ const watchlist = {
   duplicate: 'This stock is already in your watchlist.',
   limit: 'Your watchlist can contain up to 30 stocks.',
   identityUnavailable:
-    'Saving US stocks requires backend support for market and instrument identity.',
+    'This server does not support international watchlists yet. Update the backend to enable them.',
+  reselectStock:
+    'The stock identity is unavailable or has changed. Select the stock again from search.',
+  reAddStock: 'Remove and add this stock again to enable international live prices.',
   changed: 'The watchlist has changed. Cancel reordering and refresh before trying again.',
   added: 'Stock added to your watchlist.',
   removed: 'Stock removed from your watchlist.',
   orderSaved: 'Watchlist order saved.',
   addedOn: 'Added on',
-  volume: 'Vol.',
+  volume: 'Volume',
   manage: 'Manage stock',
   remove: 'Remove',
   reorder: 'Reorder stock',

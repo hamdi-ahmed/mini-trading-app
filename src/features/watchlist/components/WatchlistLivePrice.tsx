@@ -3,8 +3,8 @@ import { useLanguage } from '@/locales/LanguageContext'
 import { useMarketStocks } from '@/features/market/hooks/useMarketStocks'
 import { Market } from '@/features/market/types/market.types'
 import { statusLabels } from '@/features/market/constants/feed-status'
-import { marketCurrencyFormatter } from '@/features/market/utils/format.utils'
-import { quoteStatus } from '@/features/market/utils/market.utils'
+import { getLocale, marketCurrencyFormatter } from '@/features/market/utils/format.utils'
+import { iexDailyValue, quoteStatus } from '@/features/market/utils/market.utils'
 import type { WatchlistItem } from '../types/watchlist.types'
 
 export function WatchlistLivePrice({ item }: { item: WatchlistItem }) {
@@ -25,6 +25,7 @@ export function WatchlistLivePrice({ item }: { item: WatchlistItem }) {
   const quote = instrument && quotes[instrument.id]
   const price = quote?.price?.value
   const previous = quote?.previousClose?.value
+  const volume = iexDailyValue(quote, quote?.volume)
   const change =
     price !== undefined && previous !== undefined && previous > 0
       ? ((price - previous) / previous) * 100
@@ -54,9 +55,26 @@ export function WatchlistLivePrice({ item }: { item: WatchlistItem }) {
         {loading
           ? t('watchlist.loading')
           : !instrument
-            ? t('watchlist.identityUnavailable')
+            ? t('watchlist.reAddStock')
             : t(statusLabels[status])}
+        {quote?.price && (
+          <time dateTime={quote.price.asOf}>
+            {t('marketFeed.priceAsOf')}{' '}
+            {new Intl.DateTimeFormat(getLocale(language), {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }).format(new Date(quote.price.asOf))}
+          </time>
+        )}
       </small>
+      {volume !== undefined && (
+        <small>
+          {t('watchlist.volume')}{' '}
+          <bdi>
+            {new Intl.NumberFormat(getLocale(language), { notation: 'compact' }).format(volume)}
+          </bdi>
+        </small>
+      )}
       {failed && (
         <span role="alert">
           {t('watchlist.quotesError')}{' '}

@@ -99,18 +99,19 @@
 }
 .watchlist-row {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 20px 36px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px 10px;
   min-width: 0;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--border);
+  margin-top: 12px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
-.watchlist-row:last-child {
-  border-bottom: 0;
-}
-.watchlist-row:hover {
-  background: var(--muted);
+.watchlist-row:hover,
+.watchlist-row:focus-within {
+  border-color: var(--primary);
 }
 .watchlist-row .stock-avatar {
   width: 36px;
@@ -169,6 +170,37 @@
 }
 .watchlist-price > small:not(.mover-positive, .mover-negative) {
   color: var(--muted-foreground);
+}
+.watchlist-row > .watchlist-price {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--muted);
+  text-align: start;
+}
+.watchlist-row > .watchlist-price > .mover-positive,
+.watchlist-row > .watchlist-price > .mover-negative {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: end;
+}
+.watchlist-row > .watchlist-price > small:not(.mover-positive, .mover-negative),
+.watchlist-row > .watchlist-price > span {
+  grid-column: 1 / -1;
+}
+.watchlist-price time {
+  display: block;
+  margin-top: 4px;
+}
+.watchlist-row-menu,
+.watchlist-move-actions {
+  grid-column: 4;
+  grid-row: 1;
 }
 .watchlist-move-actions {
   display: flex;
@@ -276,6 +308,7 @@
     padding-inline: 8px;
   }
   .watchlist-row {
+    grid-template-columns: 20px 28px minmax(0, 1fr) auto;
     gap: 6px;
   }
   .watchlist-row .stock-avatar {

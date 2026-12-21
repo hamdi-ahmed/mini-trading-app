@@ -55,7 +55,7 @@ export function WatchlistRow({
       <span>{name}</span>
       <small>
         {t('watchlist.addedOn')}{' '}
-        {new Intl.DateTimeFormat(getLocale(language), { dateStyle: 'short' }).format(
+        {new Intl.DateTimeFormat(getLocale(language), { dateStyle: 'medium' }).format(
           new Date(addedAt),
         )}
       </small>
@@ -116,7 +116,7 @@ export function WatchlistRow({
             )}
           <small>
             {market !== Market.Saudi
-              ? t('watchlist.identityUnavailable')
+              ? t('watchlist.reAddStock')
               : !quote?.price || quote.isMock === undefined
                 ? t('shared.noData')
                 : t(quote.isMock ? 'marketFeed.illustrative' : 'marketFeed.snapshot')}

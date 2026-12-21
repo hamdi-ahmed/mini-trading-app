@@ -5,7 +5,7 @@ import { Market } from '@/features/market/types/market.types'
 import { MAX_WATCHLIST_ITEMS, WATCHLIST_STALE_MS } from '../constants/watchlist.constants'
 import {
   addWatchlistItem,
-  loadSavedIdentitySupport,
+  loadWatchlistIdentitySupport,
   loadWatchlist,
   loadWatchlistQuotes,
   removeWatchlistItem,
@@ -61,12 +61,19 @@ export function useWatchlistActions() {
         throw new WatchlistError('duplicate')
       if (current.items.length >= MAX_WATCHLIST_ITEMS) throw new WatchlistError('limit')
       if (selection.market === Market.US) {
+        if (
+          !selection.instrument ||
+          selection.instrument.market !== Market.US ||
+          selection.instrument.symbol !== symbol ||
+          !selection.instrument.id
+        )
+          throw new WatchlistError('reselectStock')
         const supported = await client.fetchQuery({
           queryKey: watchlistQueryKeys.capabilities(),
-          queryFn: () => loadSavedIdentitySupport(authorizedRequest),
+          queryFn: () => loadWatchlistIdentitySupport(authorizedRequest),
           staleTime: WATCHLIST_STALE_MS,
         })
-        if (!supported || !selection.instrument) throw new WatchlistError('identityUnavailable')
+        if (!supported) throw new WatchlistError('identityUnavailable')
       }
       return addWatchlistItem(authorizedRequest, { ...selection, symbol })
     },
